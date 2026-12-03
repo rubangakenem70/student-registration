@@ -5,19 +5,46 @@
 <title>School Registration - Mbale</title>
 <style>
   *{box-sizing:border-box; font-family:Arial}
-  body{margin:0; padding:15px; min-height:100vh}
+  body{margin:0; padding:0; background:#f1f5f9; min-height:100vh}
   .bg-slider{position:fixed; inset:0; z-index:-2; background:#000; overflow:hidden}
   .bg-slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.2s ease}
   .bg-slide.active{opacity:1}
   .bg-overlay{position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(30,64,175,0.55), rgba(0,0,0,0.65))}
-  .bg-caption{position:fixed; bottom:15px; left:0; right:0; text-align:center; color:white; font-weight:bold; font-size:14px; z-index:0; text-shadow:0 2px 8px #000; padding:0 15px; pointer-events:none}
-  .bg-counter{position:fixed; top:12px; right:12px; background:rgba(0,0,0,0.6); color:white; padding:6px 12px; border-radius:20px; font-size:12px; z-index:10}
-  .bg-dots{position:fixed; bottom:40px; left:0; right:0; text-align:center; z-index:10}
+  .bg-counter{position:fixed; top:12px; right:12px; background:rgba(0,0,0,0.6); color:white; padding:6px 12px; border-radius:20px; font-size:12px; z-index:20}
+  .bg-dots{position:fixed; bottom:40px; left:0; right:0; text-align:center; z-index:20}
   .dot{display:inline-block; width:9px; height:9px; background:rgba(255,255,255,0.6); border-radius:50%; margin:0 3px; cursor:pointer}
   .dot.active{background:white; width:22px; border-radius:10px}
-  .card{background:rgba(255,255,255,0.96); max-width:520px; margin:auto; padding:22px; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.4); position:relative; z-index:5}
-  h2{text-align:center; color:#1e40af; margin:5px 0}
+  .bg-caption{position:fixed; bottom:15px; left:0; right:0; text-align:center; color:white; font-weight:bold; font-size:14px; z-index:10; text-shadow:0 2px 8px #000; padding:0 15px; pointer-events:none}
+
+  .wrap{max-width:980px; margin:auto; padding:15px; position:relative; z-index:5}
+  .card{background:rgba(255,255,255,0.97); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); overflow:hidden; margin-bottom:16px}
+  .hero{padding:26px 22px; text-align:center; background:linear-gradient(135deg,#1e40af,#2563eb); color:white}
+  .hero h1{margin:0; font-size:26px; letter-spacing:0.5px}
+  .hero p{margin:8px 0 0; opacity:0.95; font-size:14px; line-height:1.6}
+  .hero-badge{display:inline-block; background:white; color:#1e40af; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:800; margin-top:12px}
+
+  .about{padding:22px}
+  .about h2{color:#1e40af; margin:0 0 8px; font-size:20px}
+  .about p{color:#475569; font-size:14px; line-height:1.7; margin:0 0 14px}
+  .features{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:14px 0}
+  .feat{background:#eff6ff; border:1px solid #dbeafe; border-radius:12px; padding:14px; text-align:center}
+  .feat b{display:block; color:#1e40af; font-size:14px; margin-bottom:4px}
+  .feat span{font-size:12px; color:#475569; line-height:1.5; display:block}
+  .stats{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin:14px 0; text-align:center}
+  .stat{background:#0f172a; color:white; border-radius:12px; padding:14px 8px}
+  .stat b{font-size:20px; display:block}
+  .stat span{font-size:11px; opacity:0.8}
+  .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .info-box{background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; font-size:13px; line-height:1.7; color:#334155}
+  .info-box b{color:#1e40af}
+  .cta{text-align:center; margin-top:16px}
+  .cta button{background:#16a34a; color:white; border:none; padding:13px 28px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer}
+
+  .form-card{padding:22px}
+  .form-card h2{text-align:center; color:#1e40af; margin:5px 0}
   p.sub{text-align:center; color:#666; font-size:14px; margin-top:0}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+  .full{grid-column:1 / -1}
   label{font-weight:bold; font-size:14px; display:block; margin-top:15px}
   input,select{width:100%; padding:12px; margin-top:5px; border:1px solid #ccc; border-radius:8px; font-size:15px; background:white}
   button.submit{width:100%; padding:14px; background:#1e40af; color:white; border:none; border-radius:10px; font-size:17px; font-weight:bold; margin-top:20px; cursor:pointer}
@@ -44,6 +71,13 @@
   .reply-msg b{color:#1e40af; display:block; margin-bottom:4px}
   .reply-wait{background:#fffbeb; border-left:4px solid #f59e0b; padding:12px; border-radius:8px; font-size:14px}
   .reply-footer{padding:10px 16px; background:#f8fafc; font-size:12px; color:#64748b; display:flex; justify-content:space-between}
+  @media(max-width:650px){
+    .features{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .info-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .hero h1{font-size:22px}
+  }
 </style>
 </head>
 <body>
@@ -52,44 +86,113 @@
 <div class="bg-counter" id="counter">1 / 10</div>
 <div class="bg-dots" id="dots"></div>
 <div class="bg-caption" id="bgCaption">OUR CLASSROOMS - Bright and Clean</div>
-<div class="card">
-  <h2>SCHOOL REGISTRATION</h2>
-  <p class="sub">Mbale District - 2026 Intake</p>
-  <p style="text-align:center; font-size:12px; color:#1e40af; margin:0">Our School - Classrooms, Library, Playground, Science Lab and More</p>
-  <label>Student Full Name *</label>
-  <input id="studentName" placeholder="e.g. Gloria Apwoyo">
-  <label>Gender *</label>
-  <select id="gender"><option value="">-- Select Gender --</option><option>Female</option><option>Male</option></select>
-  <label>Date of Birth</label>
-  <input id="dob" type="date">
-  <label>Class Applying For *</label>
-  <select id="className">
-    <option value="">-- Select Class --</option>
-    <option>Primary 1 (P1)</option><option>Primary 2 (P2)</option><option>Primary 3 (P3)</option>
-    <option>Primary 4 (P4)</option><option>Primary 5 (P5)</option><option>Primary 6 (P6)</option><option>Primary 7 (P7)</option>
-    <option>Senior 1 (S1)</option><option>Senior 2 (S2)</option><option>Senior 3 (S3)</option>
-    <option>Senior 4 (S4)</option><option>Senior 5 (S5)</option><option>Senior 6 (S6)</option>
-  </select>
-  <label>Parent / Guardian Name *</label>
-  <input id="parentName" placeholder="e.g. Reagan Oringa">
-  <label>Parent Phone Number *</label>
-  <input id="phone" placeholder="e.g. 0773052021" type="tel">
-  <label>Parent Email Address</label>
-  <input id="email" type="email" placeholder="e.g. reagan@gmail.com (optional, for email reply)">
-  <label>Village / Town</label>
-  <input id="village" placeholder="e.g. Hima, Bunkoko">
-  <label>Previous School (if any)</label>
-  <input id="prevSchool" placeholder="e.g. Abok Seed">
-  <button class="submit" onclick="submitForm()">SUBMIT REGISTRATION</button>
-  <p id="msg"></p>
-  <div style="border-top:1px dashed #ccc; margin-top:15px; padding-top:12px">
-    <p style="text-align:center; font-weight:bold; margin:0">Check Reply Below</p>
-    <label>Enter Parent Phone to Check Reply</label>
-    <input id="checkPhone" placeholder="e.g. 0773052021" type="tel">
-    <button class="check" onclick="checkReply()">CHECK REPLY</button>
-    <div id="replyBox"></div>
+
+<div class="wrap">
+
+  <!-- ABOUT SCHOOL -->
+  <div class="card">
+    <div class="hero">
+      <h1>🏫 OUR SCHOOL - MBALE</h1>
+      <p>Where Every Child Learns, Grows & Shines.<br>From Primary 1 to Senior 6 - Quality Education in Mbale District.</p>
+      <span class="hero-badge">✦ 2026 INTAKE NOW OPEN ✦</span>
+    </div>
+    <div class="about">
+      <h2>About Our School</h2>
+      <p>Welcome to Our School, Mbale. We are a trusted school in Bunkoko, Mbale District, helping children from all villages to get a bright future. Our teachers are caring, experienced and dedicated. We teach in English, with strong discipline, good manners and Christian values. Every child is known by name and helped to succeed.</p>
+
+      <div class="stats">
+        <div class="stat"><b>500+</b><span>Happy Students</span></div>
+        <div class="stat"><b>25+</b><span>Qualified Teachers</span></div>
+        <div class="stat"><b>15+</b><span>Years Experience</span></div>
+        <div class="stat"><b>98%</b><span>Pass Rate</span></div>
+      </div>
+
+      <h2>Why Parents Choose Us</h2>
+      <div class="features">
+        <div class="feat"><b>📚 Bright Classrooms</b><span>Clean, spacious classes with enough desks & books</span></div>
+        <div class="feat"><b>🔬 Science Lab</b><span>Practical science for PLE, UCE & UACE success</span></div>
+        <div class="feat"><b>📖 Library</b><span>Reading culture - story books & revision books</span></div>
+        <div class="feat"><b>💻 Computer Lessons</b><span>Computer skills from Primary to Senior</span></div>
+        <div class="feat"><b>⚽ Sports & Games</b><span>Football, Netball, Athletics & Playground</span></div>
+        <div class="feat"><b>🛡️ Safe & Caring</b><span>Secure compound, caring staff, discipline with love</span></div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box"><b>📍 Location:</b><br>Bunkoko, Mbale District<br>Near Bunkoko Trading Centre<br>Easy to reach by boda & taxi</div>
+        <div class="info-box"><b>🕐 School Time:</b><br>Mon - Fri: 7:30am - 5:00pm<br>Sat: 8:00am - 12:00pm (S.4 & S.6)<br><b>Boarding & Day Available</b></div>
+        <div class="info-box"><b>🎓 Classes Offered:</b><br>Primary 1 to Primary 7<br>Senior 1 to Senior 6<br>PLE, UCE & UACE Preparation</div>
+        <div class="info-box"><b>📞 Contact Us:</b><br>Phone / WhatsApp: 0773 052 021<br>Email: school@mbale.ac.ug<br>Visit school any weekday</div>
+      </div>
+
+      <div class="cta"><button onclick="document.getElementById('regForm').scrollIntoView({behavior:'smooth'})">👇 REGISTER YOUR CHILD NOW - SCROLL DOWN 👇</button></div>
+    </div>
+  </div>
+
+  <!-- REGISTRATION FORM - 2 COLUMNS -->
+  <div class="card form-card" id="regForm">
+    <h2>SCHOOL REGISTRATION</h2>
+    <p class="sub">Mbale District - 2026 Intake | Fill in 2 minutes</p>
+
+    <div class="form-grid">
+      <div>
+        <label>Student Full Name *</label>
+        <input id="studentName" placeholder="e.g. Gloria Apwoyo">
+      </div>
+      <div>
+        <label>Gender *</label>
+        <select id="gender"><option value="">-- Select Gender --</option><option>Female</option><option>Male</option></select>
+      </div>
+      <div>
+        <label>Date of Birth</label>
+        <input id="dob" type="date">
+      </div>
+      <div>
+        <label>Class Applying For *</label>
+        <select id="className">
+          <option value="">-- Select Class --</option>
+          <option>Primary 1 (P1)</option><option>Primary 2 (P2)</option><option>Primary 3 (P3)</option>
+          <option>Primary 4 (P4)</option><option>Primary 5 (P5)</option><option>Primary 6 (P6)</option><option>Primary 7 (P7)</option>
+          <option>Senior 1 (S1)</option><option>Senior 2 (S2)</option><option>Senior 3 (S3)</option>
+          <option>Senior 4 (S4)</option><option>Senior 5 (S5)</option><option>Senior 6 (S6)</option>
+        </select>
+      </div>
+      <div>
+        <label>Parent / Guardian Name *</label>
+        <input id="parentName" placeholder="e.g. Reagan Oringa">
+      </div>
+      <div>
+        <label>Parent Phone Number *</label>
+        <input id="phone" placeholder="e.g. 0773052021" type="tel">
+      </div>
+      <div>
+        <label>Parent Email Address</label>
+        <input id="email" type="email" placeholder="e.g. reagan@gmail.com (optional)">
+      </div>
+      <div>
+        <label>Village / Town</label>
+        <input id="village" placeholder="e.g. Hima, Bunkoko">
+      </div>
+      <div class="full">
+        <label>Previous School (if any)</label>
+        <input id="prevSchool" placeholder="e.g. Abok Seed">
+      </div>
+    </div>
+
+    <button class="submit" onclick="submitForm()">SUBMIT REGISTRATION</button>
+    <p id="msg"></p>
+
+    <div style="border-top:1px dashed #ccc; margin-top:15px; padding-top:12px">
+      <p style="text-align:center; font-weight:bold; margin:0">Check Reply Below</p>
+      <label>Enter Parent Phone to Check Reply</label>
+      <input id="checkPhone" placeholder="e.g. 0773052021" type="tel">
+      <button class="check" onclick="checkReply()">CHECK REPLY</button>
+      <div id="replyBox"></div>
+    </div>
+    <p style="text-align:center; font-size:12px; color:#999">Total Registered: <span id="count">...</span> | Status: <span id="conn">Connecting...</span></p>
+    <p style="text-align:center; font-size:12px"><a href="admin.html" style="color:#1e40af">Admin Login</a></p>
   </div>
 </div>
+
 <script>
   const slidesData = [
     {img:"https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80", txt:"OUR CLASSROOMS - Bright and Clean"},
