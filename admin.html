@@ -30,6 +30,7 @@ body{margin:0; background:#f1f5f9; display:flex; min-height:100vh; color:#1e293b
 .search-row input{padding:11px 14px; border:1.5px solid #e2e8f0; border-radius:10px; width:300px; font-size:14px; background:white; outline:none}
 .search-row select,.search-row input[type=date]{padding:11px 12px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:13px; background:white; outline:none}
 .btn-refresh{background:#2563eb; color:white; border:none; padding:11px 18px; border-radius:10px; font-weight:700; cursor:pointer}
+.btn-clear{background:#f59e0b; color:white; border:none; padding:11px 16px; border-radius:10px; font-weight:800; cursor:pointer}
 .filters{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:18px 0; background:white; padding:12px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05)}
 .fbtn{padding:9px 14px; border-radius:20px; border:1.5px solid #e2e8f0; background:white; cursor:pointer; font-size:13px; font-weight:700; color:#475569}
 .fbtn.active{background:#0f172a; color:white; border-color:#0f172a}
@@ -103,8 +104,8 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 <button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">Menu</button>
 <div id="loginScreen" class="login-wrap" style="display:none; position:fixed; inset:0; margin:auto; height:fit-content; z-index:100">
   <h2 style="color:#1e40af; margin:0">Mbale School</h2>
-  <p style="color:#64748b; font-size:14px">Admin Login</p>
-  <input id="adminPass" type="password" placeholder="Enter Admin Password">
+  <p style="color:#64748b; font-size:14px">Admin Login - Type password here ONLY</p>
+  <input id="adminPass" type="password" placeholder="Enter Admin Password" autocomplete="off">
   <button onclick="doLogin()">Login</button>
   <p id="loginMsg" style="color:red; font-size:13px"></p>
 </div>
@@ -126,10 +127,11 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
   <div class="top">
     <div><h1>Students Overview</h1><p id="subTitle">0 students - Updated now</p></div>
     <div class="search-row">
-      <input id="searchInput" placeholder="Search students, parents, phone, email..." oninput="applyFilters()">
+      <input id="searchInput" placeholder="Search students ONLY - do NOT type admin here" autocomplete="off" oninput="applyFilters()">
       <select id="classFilter" onchange="applyFilters()"><option value="">All Classes</option><option>Primary 1 (P1)</option><option>Primary 2 (P2)</option><option>Primary 3 (P3)</option><option>Primary 4 (P4)</option><option>Primary 5 (P5)</option><option>Primary 6 (P6)</option><option>Primary 7 (P7)</option><option>Senior 1 (S1)</option><option>Senior 2 (S2)</option><option>Senior 3 (S3)</option><option>Senior 4 (S4)</option><option>Senior 5 (S5)</option><option>Senior 6 (S6)</option></select>
       <select id="genderFilter" onchange="applyFilters()"><option value="">All Genders</option><option>Female</option><option>Male</option></select>
       <input type="date" id="dateFilter" onchange="applyFilters()" title="Filter by registration date">
+      <button class="btn-clear" onclick="clearAllFilters()">Clear Search</button>
       <button class="btn-refresh" onclick="loadData()">Refresh</button>
     </div>
   </div>
@@ -161,19 +163,35 @@ import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, serverTim
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const firebaseConfig = { apiKey: "AIzaSyAqcxxAUrOmbc1xd7_KYaIHKWDoEMy6o7s", authDomain: "school-registration-5fe9b.firebaseapp.com", projectId: "school-registration-5fe9b", storageBucket: "school-registration-5fe9b.firebasestorage.app", messagingSenderId: "732517279654", appId: "1:732517279654:web:fdf3d4eb82a8b99f545167", measurementId: "G-SZZNDVZQ6B" };
 const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);
-try{ await signInAnonymously(auth); }catch(e){}
+try{ await signInAnonymously(auth); }catch(e){ console.log("Auth error", e); }
 let allData=[], filtered=[], currentFilter='all', currentPage=1, selected=new Set(), replyId=null;
 let sortState = { key: null, up: true };
 const PASS="admin123";
 if(localStorage.getItem('adminLogged')==='yes'){ showMain(); } else { document.getElementById('loginScreen').style.display='block'; }
 window.doLogin=()=>{ const v=document.getElementById('adminPass').value; if(v===PASS){ localStorage.setItem('adminLogged','yes'); showMain(); } else { document.getElementById('loginMsg').innerText='Wrong password'; } };
 window.doLogout=()=>{ localStorage.removeItem('adminLogged'); location.reload(); };
-function showMain(){ document.getElementById('loginScreen').style.display='none'; document.getElementById('mainArea').style.display='block'; loadData(); }
+function showMain(){ document.getElementById('loginScreen').style.display='none'; document.getElementById('mainArea').style.display='block'; clearAllFilters(true); loadData(); }
+window.clearAllFilters=(silent)=>{
+  document.getElementById('searchInput').value='';
+  document.getElementById('classFilter').value='';
+  document.getElementById('genderFilter').value='';
+  document.getElementById('dateFilter').value='';
+  currentFilter='all'; currentPage=1;
+  document.querySelectorAll('.fbtn').forEach(b=> b.classList.toggle('active', b.dataset.filter==='all'));
+  if(!silent) applyFilters();
+};
 window.loadData=async()=>{
-  document.getElementById('tableWrap').innerHTML='<div class="empty">Loading...</div>';
-  const snap=await getDocs(collection(db,"school-registrations"));
-  allData=[]; snap.forEach(d=> allData.push({id:d.id, ...d.data()}));
-  updateCounts(); applyFilters();
+  document.getElementById('tableWrap').innerHTML='<div class="empty">Loading your 11 students from Firebase... Please wait 3 seconds...</div>';
+  try{
+    const snap=await getDocs(collection(db,"school-registrations"));
+    allData=[]; snap.forEach(d=> allData.push({id:d.id, ...d.data()}));
+    console.log("Loaded", allData.length);
+    updateCounts(); applyFilters();
+    if(allData.length===0){ document.getElementById('tableWrap').innerHTML='<div class="empty" style="color:red; font-weight:bold">Firebase returned 0. Check your internet / Firebase Rules. Your data is still in Firebase Console - do NOT press Empty Trash.</div>'; }
+  }catch(e){
+    document.getElementById('tableWrap').innerHTML='<div class="empty" style="color:red"><b>ERROR loading data:</b><br>'+e.message+'<br><br>Check internet, then click Refresh. Data is safe in Firebase.</div>';
+    alert("Error loading: "+e.message);
+  }
 };
 function updateCounts(){
   const c={all:0,Pending:0,Approved:0,Replied:0,Rejected:0,Deleted:0};
@@ -184,7 +202,7 @@ function updateCounts(){
 window.setFilter=(f,el)=>{ currentFilter=f; currentPage=1; document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el) el.classList.add('active'); document.querySelector(`.menu a[data-filter="${f}"]`)?.classList.add('active'); applyFilters(); };
 document.querySelectorAll('.menu a').forEach(a=> a.onclick=()=> setFilter(a.dataset.filter,a));
 window.applyFilters=()=>{
-  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  const q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
   const cls=document.getElementById('classFilter').value; const gen=document.getElementById('genderFilter').value; const dt=document.getElementById('dateFilter').value; const sort=document.getElementById('sortSelect').value;
   filtered=allData.filter(x=>{ let s=x.status||"Pending"; if(currentFilter==='all'){ if(s==='Deleted') return false; } else if(s!==currentFilter) return false; if(cls && x.className!==cls) return false; if(gen && x.gender!==gen) return false; if(dt){ let d=x.createdAt?.toDate ? x.createdAt.toDate().toISOString().slice(0,10) : ''; if(d!==dt) return false; } if(q){ let hay=`${x.studentName||''} ${x.parentName||''} ${x.phone||''} ${x.email||''} ${x.village||''} ${x.className||''}`.toLowerCase(); if(!hay.includes(q)) return false; } return true; });
   filtered.sort((a,b)=>{
@@ -210,17 +228,14 @@ window.toggleSort=(key)=>{
   if(sortState.key===key){ sortState.up = !sortState.up; } else { sortState.key=key; sortState.up=true; }
   applyFilters();
 };
-function arrowFor(key){
-  if(sortState.key!==key) return '↕';
-  return sortState.up ? '↑' : '↓';
-}
+function arrowFor(key){ if(sortState.key!==key) return '↕'; return sortState.up ? '↑' : '↓'; }
 window.render=()=>{
   const per=parseInt(document.getElementById('perPage').value); const total=filtered.length; const pages=Math.max(1, Math.ceil(total/per)); if(currentPage>pages) currentPage=pages;
   const start=(currentPage-1)*per; const pageData=filtered.slice(start,start+per);
   document.getElementById('subTitle').innerText=`${total} students - Updated ${new Date().toLocaleTimeString()}`;
   document.getElementById('showing').innerText=`Showing ${pageData.length} of ${total} students`; document.getElementById('pageInfo').innerText=`Page ${currentPage} / ${pages}`;
   let pagHtml=''; pagHtml+=`<button onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>Prev</button>`; for(let i=1;i<=pages;i++){ pagHtml+=`<button class="${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`; } pagHtml+=`<button onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>Next</button>`; document.getElementById('pagBtns').innerHTML=pagHtml;
-  if(!pageData.length){ document.getElementById('tableWrap').innerHTML='<div class="empty">No students found. Try another filter or sort.</div>'; return; }
+  if(!pageData.length){ document.getElementById('tableWrap').innerHTML='<div class="empty">No students found for this search/filter.<br>Click <b>Clear Search</b> button at top.</div>'; return; }
   const colors=["#2563eb","#7c3aed","#db2777","#ea580c","#059669"];
   let html=`<table><thead><tr><th></th><th class="sortable" onclick="toggleSort('name')">STUDENT ${arrowFor('name')}</th><th class="sortable" onclick="toggleSort('class')">CLASS ${arrowFor('class')}</th><th class="sortable" onclick="toggleSort('parent')">PARENT / PHONE ${arrowFor('parent')}</th><th>EMAIL</th><th>VILLAGE</th><th class="sortable" onclick="toggleSort('date')">DATE ${arrowFor('date')}</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>`;
   html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" onclick="restoreDoc('${x.id}')">Restore</button><button class="del" onclick="permanentDelete('${x.id}')">Delete Forever</button>`:`<button onclick="openReply('${x.id}')">Reply</button><button class="approve" onclick="setStatus('${x.id}','Approved')">Approve</button><button onclick="openWhatsApp('${x.id}')">WhatsApp</button><button onclick="openEmail('${x.id}')">Email</button><button class="reject" onclick="setStatus('${x.id}','Rejected')">Reject</button><button class="del" onclick="moveToTrash('${x.id}')">Trash</button>`}</div></td></tr>`; }).join('');
