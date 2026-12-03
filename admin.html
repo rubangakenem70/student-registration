@@ -167,19 +167,21 @@ try{ await signInAnonymously(auth); }catch(e){ console.log("Auth error", e); }
 let allData=[], filtered=[], currentFilter='all', currentPage=1, selected=new Set(), replyId=null;
 let sortState = { key: null, up: true };
 const PASS="admin123";
+// FIXED: clearAllFilters defined BEFORE showMain is ever called
+function clearAllFilters(silent){
+  const s=document.getElementById('searchInput'); if(s) s.value='';
+  const c=document.getElementById('classFilter'); if(c) c.value='';
+  const g=document.getElementById('genderFilter'); if(g) g.value='';
+  const d=document.getElementById('dateFilter'); if(d) d.value='';
+  currentFilter='all'; currentPage=1;
+  document.querySelectorAll('.fbtn').forEach(b=> b.classList.toggle('active', b.dataset.filter==='all'));
+  if(!silent && typeof applyFilters==='function') applyFilters();
+}
+window.clearAllFilters = clearAllFilters;
 if(localStorage.getItem('adminLogged')==='yes'){ showMain(); } else { document.getElementById('loginScreen').style.display='block'; }
 window.doLogin=()=>{ const v=document.getElementById('adminPass').value; if(v===PASS){ localStorage.setItem('adminLogged','yes'); showMain(); } else { document.getElementById('loginMsg').innerText='Wrong password'; } };
 window.doLogout=()=>{ localStorage.removeItem('adminLogged'); location.reload(); };
 function showMain(){ document.getElementById('loginScreen').style.display='none'; document.getElementById('mainArea').style.display='block'; clearAllFilters(true); loadData(); }
-window.clearAllFilters=(silent)=>{
-  document.getElementById('searchInput').value='';
-  document.getElementById('classFilter').value='';
-  document.getElementById('genderFilter').value='';
-  document.getElementById('dateFilter').value='';
-  currentFilter='all'; currentPage=1;
-  document.querySelectorAll('.fbtn').forEach(b=> b.classList.toggle('active', b.dataset.filter==='all'));
-  if(!silent) applyFilters();
-};
 window.loadData=async()=>{
   document.getElementById('tableWrap').innerHTML='<div class="empty">Loading your 11 students from Firebase... Please wait 3 seconds...</div>';
   try{
