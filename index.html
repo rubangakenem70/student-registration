@@ -3,73 +3,104 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Registration - Mbale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box; font-family:Arial}
-  body{margin:0; padding:0; background:#f1f5f9; min-height:100vh}
-  .bg-slider{position:fixed; inset:0; z-index:-2; background:#000; overflow:hidden}
-  .bg-slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.2s ease}
+  *{box-sizing:border-box; font-family:'Inter',Arial,sans-serif}
+  body{margin:0; padding:0; background:#f8fafc; min-height:100vh; color:#1e293b}
+  .bg-slider{position:fixed; inset:0; z-index:-2; background:#0f172a; overflow:hidden}
+  .bg-slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.4s ease}
   .bg-slide.active{opacity:1}
-  .bg-overlay{position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(30,64,175,0.55), rgba(0,0,0,0.65))}
-  .bg-counter{position:fixed; top:12px; right:12px; background:rgba(0,0,0,0.6); color:white; padding:6px 12px; border-radius:20px; font-size:12px; z-index:20}
-  .bg-dots{position:fixed; bottom:40px; left:0; right:0; text-align:center; z-index:20}
-  .dot{display:inline-block; width:9px; height:9px; background:rgba(255,255,255,0.6); border-radius:50%; margin:0 3px; cursor:pointer}
-  .dot.active{background:white; width:22px; border-radius:10px}
-  .bg-caption{position:fixed; bottom:15px; left:0; right:0; text-align:center; color:white; font-weight:bold; font-size:14px; z-index:10; text-shadow:0 2px 8px #000; padding:0 15px; pointer-events:none}
-  .wrap{max-width:980px; margin:auto; padding:15px; position:relative; z-index:5}
-  .card{background:rgba(255,255,255,0.97); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); overflow:hidden; margin-bottom:16px}
-  .hero{padding:26px 22px; text-align:center; background:linear-gradient(135deg,#1e40af,#2563eb); color:white}
-  .hero h1{margin:0; font-size:26px; letter-spacing:0.5px}
-  .hero p{margin:8px 0 0; opacity:0.95; font-size:14px; line-height:1.6}
-  .hero-badge{display:inline-block; background:white; color:#1e40af; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:800; margin-top:12px}
-  .about{padding:22px}
-  .about h2{color:#1e40af; margin:0 0 8px; font-size:20px}
-  .about p{color:#475569; font-size:14px; line-height:1.7; margin:0 0 14px}
-  .features{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:14px 0}
-  .feat{background:#eff6ff; border:1px solid #dbeafe; border-radius:12px; padding:14px; text-align:center}
-  .feat b{display:block; color:#1e40af; font-size:14px; margin-bottom:4px}
-  .feat span{font-size:12px; color:#475569; line-height:1.5; display:block}
-  .stats{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin:14px 0; text-align:center}
-  .stat{background:#0f172a; color:white; border-radius:12px; padding:14px 8px}
-  .stat b{font-size:20px; display:block}
-  .stat span{font-size:11px; opacity:0.8}
-  .cta{text-align:center; margin-top:16px}
-  .cta button{background:#16a34a; color:white; border:none; padding:13px 28px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer}
-  .form-card{padding:22px}
-  .form-card h2{text-align:center; color:#1e40af; margin:5px 0}
-  p.sub{text-align:center; color:#666; font-size:14px; margin-top:0}
-  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+  .bg-overlay{position:fixed; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(15,23,42,0.45), rgba(30,64,175,0.35) 45%, rgba(0,0,0,0.72))}
+  .bg-counter{position:fixed; top:14px; right:14px; background:rgba(255,255,255,0.95); color:#1e293b; padding:7px 14px; border-radius:20px; font-size:12px; font-weight:700; z-index:20; box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+  .bg-dots{position:fixed; bottom:42px; left:0; right:0; text-align:center; z-index:20}
+  .dot{display:inline-block; width:8px; height:8px; background:rgba(255,255,255,0.6); border-radius:50%; margin:0 4px; cursor:pointer; transition:all 0.3s}
+  .dot.active{background:white; width:24px; border-radius:10px}
+  .bg-caption{position:fixed; bottom:16px; left:0; right:0; text-align:center; color:white; font-weight:700; font-size:13px; letter-spacing:1px; text-transform:uppercase; z-index:10; text-shadow:0 2px 8px #000; padding:0 15px; pointer-events:none}
+
+  .wrap{max-width:960px; margin:auto; padding:20px 15px 40px; position:relative; z-index:5}
+  .topbar{display:flex; justify-content:space-between; align-items:center; background:white; border-radius:14px; padding:14px 20px; margin-bottom:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08)}
+  .topbar b{font-family:'Playfair Display',serif; font-size:20px; color:#1e40af; letter-spacing:0.3px}
+  .topbar span{font-size:12px; color:#64748b; font-weight:600}
+  .topbar a{background:#1e40af; color:white; text-decoration:none; padding:9px 16px; border-radius:20px; font-size:13px; font-weight:700}
+
+  .card{background:white; border-radius:20px; box-shadow:0 10px 40px rgba(0,0,0,0.12); overflow:hidden; margin-bottom:18px}
+  .hero{padding:36px 28px 28px; text-align:center; background:linear-gradient(135deg,#0f172a 0%,#1e40af 55%,#2563eb 100%); color:white; position:relative}
+  .hero::after{content:""; position:absolute; bottom:0; left:0; right:0; height:5px; background:linear-gradient(90deg,#f59e0b,#16a34a,#2563eb)}
+  .hero small{letter-spacing:2px; font-size:11px; font-weight:800; color:#fde68a; text-transform:uppercase}
+  .hero h1{font-family:'Playfair Display',serif; margin:10px 0 10px; font-size:34px; line-height:1.15; font-weight:700}
+  .hero p{margin:0 auto; opacity:0.92; font-size:15px; line-height:1.7; max-width:620px}
+  .hero-badge{display:inline-block; background:white; color:#1e40af; padding:8px 18px; border-radius:20px; font-size:12px; font-weight:800; margin-top:18px; letter-spacing:0.5px}
+
+  .about{padding:28px}
+  .section-label{font-size:11px; letter-spacing:2px; font-weight:800; color:#2563eb; text-transform:uppercase; margin-bottom:6px}
+  .about h2{color:#0f172a; margin:0 0 10px; font-size:22px; font-family:'Playfair Display',serif}
+  .about p{color:#475569; font-size:14.5px; line-height:1.8; margin:0 0 16px}
+  .stats{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; margin:20px 0}
+  .stat{background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:18px 10px; text-align:center}
+  .stat b{font-size:24px; display:block; color:#1e40af}
+  .stat span{font-size:11px; color:#64748b; font-weight:600; text-transform:uppercase; letter-spacing:0.5px}
+  .features{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:16px 0 20px}
+  .feat{background:white; border:1px solid #e2e8f0; border-radius:14px; padding:18px 14px; text-align:left; transition:all 0.2s}
+  .feat:hover{border-color:#2563eb; box-shadow:0 6px 18px rgba(37,99,235,0.12); transform:translateY(-2px)}
+  .feat b{display:block; color:#0f172a; font-size:14.5px; margin-bottom:6px}
+  .feat span{font-size:13px; color:#64748b; line-height:1.6; display:block}
+  .feat i{display:block; width:32px; height:4px; background:#2563eb; border-radius:4px; margin-bottom:10px}
+  .feat:nth-child(2) i{background:#16a34a}
+  .feat:nth-child(3) i{background:#f59e0b}
+  .feat:nth-child(4) i{background:#7c3aed}
+  .feat:nth-child(5) i{background:#db2777}
+  .feat:nth-child(6) i{background:#0891b2}
+  .cta{text-align:center; margin-top:8px; background:#eff6ff; border-radius:14px; padding:20px}
+  .cta p{margin:0 0 12px; color:#1e40af; font-weight:700; font-size:15px}
+  .cta button{background:#1e40af; color:white; border:none; padding:14px 30px; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 6px 18px rgba(30,64,175,0.35)}
+
+  .form-card{padding:28px}
+  .form-card h2{text-align:center; color:#0f172a; margin:0; font-size:24px; font-family:'Playfair Display',serif}
+  p.sub{text-align:center; color:#64748b; font-size:13.5px; margin:8px 0 20px}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:0 18px}
   .full{grid-column:1 / -1}
-  label{font-weight:bold; font-size:14px; display:block; margin-top:15px}
-  input,select{width:100%; padding:12px; margin-top:5px; border:1px solid #ccc; border-radius:8px; font-size:15px; background:white}
-  button.submit{width:100%; padding:14px; background:#1e40af; color:white; border:none; border-radius:10px; font-size:17px; font-weight:bold; margin-top:20px; cursor:pointer}
-  button.check{width:100%; padding:12px; background:#16a34a; color:white; border:none; border-radius:10px; font-size:15px; font-weight:bold; margin-top:10px; cursor:pointer}
-  #msg{text-align:center; font-weight:bold; margin-top:15px}
-  .success{color:green} .error{color:red}
+  label{font-weight:700; font-size:13px; display:block; margin-top:16px; color:#334155}
+  label span{color:#dc2626}
+  input,select{width:100%; padding:13px 14px; margin-top:6px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:15px; background:#f8fafc; outline:none; transition:all 0.2s; color:#1e293b}
+  input:focus,select:focus{border-color:#2563eb; background:white; box-shadow:0 0 0 3px rgba(37,99,235,0.12)}
+  input::placeholder{color:#94a3b8}
+  button.submit{width:100%; padding:15px; background:#1e40af; color:white; border:none; border-radius:12px; font-size:16px; font-weight:800; margin-top:22px; cursor:pointer; box-shadow:0 8px 20px rgba(30,64,175,0.3)}
+  button.submit:hover{background:#1d4ed8}
+  button.check{width:100%; padding:13px; background:#16a34a; color:white; border:none; border-radius:12px; font-size:15px; font-weight:800; margin-top:10px; cursor:pointer}
+  #msg{text-align:center; font-weight:700; margin-top:15px; font-size:14px}
+  .success{color:#16a34a} .error{color:#dc2626}
+  .divider{border-top:1px dashed #cbd5e1; margin-top:22px; padding-top:18px}
+  .divider p{text-align:center; font-weight:800; margin:0 0 6px; color:#0f172a}
   #replyBox{display:none; margin-top:15px}
-  .reply-found{background:#0f172a; color:white; padding:12px; border-radius:12px; margin-bottom:14px; text-align:center}
+  .reply-found{background:#0f172a; color:white; padding:14px; border-radius:12px; margin-bottom:14px; text-align:center}
   .reply-found span{font-size:12px; opacity:0.8}
-  .reply-card{background:white; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); text-align:left}
-  .reply-head{padding:14px 16px; display:flex; align-items:center; gap:10px; border-bottom:1px solid #f1f5f9}
-  .reply-avatar{width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; flex-shrink:0}
-  .reply-head b{font-size:15px; display:block}
+  .reply-card{background:white; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,0.06); text-align:left}
+  .reply-head{padding:14px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #f1f5f9}
+  .reply-avatar{width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:18px; flex-shrink:0}
+  .reply-head b{font-size:15px; display:block; color:#0f172a}
   .reply-head span{font-size:12px; color:#64748b}
-  .reply-pill{margin-left:auto; padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; white-space:nowrap}
+  .reply-pill{margin-left:auto; padding:6px 11px; border-radius:20px; font-size:11px; font-weight:800; white-space:nowrap}
   .reply-pill.Replied{background:#dbeafe; color:#1e40af}
   .reply-pill.Approved{background:#dcfce7; color:#166534}
   .reply-pill.Pending{background:#fef3c7; color:#92400e}
   .reply-pill.Rejected{background:#fee2e2; color:#991b1b}
-  .reply-body{padding:14px 16px}
-  .reply-meta{font-size:13px; color:#475569; margin-bottom:10px; line-height:1.7}
+  .reply-body{padding:16px}
+  .reply-meta{font-size:13px; color:#475569; margin-bottom:12px; line-height:1.8}
   .reply-meta b{color:#0f172a}
   .reply-msg{background:#eff6ff; border-left:4px solid #2563eb; padding:12px; border-radius:8px; font-size:14px; line-height:1.6}
   .reply-msg b{color:#1e40af; display:block; margin-bottom:4px}
   .reply-wait{background:#fffbeb; border-left:4px solid #f59e0b; padding:12px; border-radius:8px; font-size:14px}
   .reply-footer{padding:10px 16px; background:#f8fafc; font-size:12px; color:#64748b; display:flex; justify-content:space-between}
+  .footer-note{text-align:center; font-size:12px; color:#94a3b8; margin-top:16px}
   @media(max-width:650px){
     .features{grid-template-columns:1fr 1fr}
     .stats{grid-template-columns:1fr 1fr}
     .form-grid{grid-template-columns:1fr}
-    .hero h1{font-size:22px}
+    .hero h1{font-size:26px}
+    .hero{padding:28px 20px 24px}
+    .about,.form-card{padding:22px 18px}
+    .topbar b{font-size:17px}
+    .topbar a{padding:8px 12px; font-size:12px}
   }
 </style>
 </head>
@@ -78,74 +109,77 @@
 <div class="bg-overlay"></div>
 <div class="bg-counter" id="counter">1 / 10</div>
 <div class="bg-dots" id="dots"></div>
-<div class="bg-caption" id="bgCaption">OUR CLASSROOMS - Bright and Clean</div>
+<div class="bg-caption" id="bgCaption">Our Classrooms - Bright and Clean</div>
 <div class="wrap">
+  <div class="topbar"><div><b>Our School - Mbale</b><br><span>Bunkoko, Mbale District</span></div><a href="#regForm">Register Now</a></div>
   <div class="card">
     <div class="hero">
-      <h1>🏫 OUR SCHOOL - MBALE</h1>
-      <p>Where Every Child Learns, Grows & Shines.<br>From Primary 1 to Senior 6 - Quality Education in Mbale District.</p>
-      <span class="hero-badge">✦ 2026 INTAKE NOW OPEN ✦</span>
+      <small>Admissions Open - 2026 Intake</small>
+      <h1>Where Every Child Learns, Grows and Shines</h1>
+      <p>From Primary 1 to Senior 6 - Quality education, caring teachers and a safe environment for your child in Mbale District.</p>
+      <span class="hero-badge">2026 INTAKE NOW OPEN</span>
     </div>
     <div class="about">
-      <h2>About Our School</h2>
-      <p>Welcome to Our School, Mbale. We are a trusted school in Bunkoko, Mbale District, helping children from all villages to get a bright future. Our teachers are caring, experienced and dedicated. We teach in English, with strong discipline, good manners and Christian values. Every child is known by name and helped to succeed.</p>
+      <div class="section-label">About Our School</div>
+      <h2>A Trusted School in Bunkoko, Mbale</h2>
+      <p>Welcome to Our School, Mbale. We help children from all villages to get a bright future. Our teachers are caring, experienced and dedicated. We teach in English, with strong discipline, good manners and Christian values. Every child is known by name and helped to succeed.</p>
       <div class="stats">
         <div class="stat"><b>500+</b><span>Happy Students</span></div>
         <div class="stat"><b>25+</b><span>Qualified Teachers</span></div>
         <div class="stat"><b>15+</b><span>Years Experience</span></div>
         <div class="stat"><b>98%</b><span>Pass Rate</span></div>
       </div>
-      <h2>Why Parents Choose Us</h2>
+      <div class="section-label">Why Parents Choose Us</div>
+      <h2>Built For Your Child To Succeed</h2>
       <div class="features">
-        <div class="feat"><b>📚 Bright Classrooms</b><span>Clean, spacious classes with enough desks & books</span></div>
-        <div class="feat"><b>🔬 Science Lab</b><span>Practical science for PLE, UCE & UACE success</span></div>
-        <div class="feat"><b>📖 Library</b><span>Reading culture - story books & revision books</span></div>
-        <div class="feat"><b>💻 Computer Lessons</b><span>Computer skills from Primary to Senior</span></div>
-        <div class="feat"><b>⚽ Sports & Games</b><span>Football, Netball, Athletics & Playground</span></div>
-        <div class="feat"><b>🛡️ Safe & Caring</b><span>Secure compound, caring staff, discipline with love</span></div>
+        <div class="feat"><i></i><b>Bright Classrooms</b><span>Clean, spacious classes with enough desks and books.</span></div>
+        <div class="feat"><i></i><b>Science Lab</b><span>Practical science for PLE, UCE and UACE success.</span></div>
+        <div class="feat"><i></i><b>Library</b><span>Reading culture - story books and revision books.</span></div>
+        <div class="feat"><i></i><b>Computer Lessons</b><span>Computer skills from Primary to Senior level.</span></div>
+        <div class="feat"><i></i><b>Sports and Games</b><span>Football, Netball, Athletics and Playground.</span></div>
+        <div class="feat"><i></i><b>Safe and Caring</b><span>Secure compound, caring staff, discipline with love.</span></div>
       </div>
-      <div class="cta"><button onclick="document.getElementById('regForm').scrollIntoView({behavior:'smooth'})">👇 REGISTER YOUR CHILD NOW - SCROLL DOWN 👇</button></div>
+      <div class="cta"><p>Ready to join us? Registration takes only 2 minutes.</p><button onclick="document.getElementById('regForm').scrollIntoView({behavior:'smooth'})">Register Your Child Now</button></div>
     </div>
   </div>
   <div class="card form-card" id="regForm">
-    <h2>SCHOOL REGISTRATION</h2>
+    <h2>School Registration</h2>
     <p class="sub">Mbale District - 2026 Intake | Fill in 2 minutes</p>
     <div class="form-grid">
-      <div><label>Student Full Name *</label><input id="studentName" placeholder="e.g. Gloria Apwoyo"></div>
-      <div><label>Gender *</label><select id="gender"><option value="">-- Select Gender --</option><option>Female</option><option>Male</option></select></div>
+      <div><label>Student Full Name <span>*</span></label><input id="studentName" placeholder="e.g. Gloria Apwoyo"></div>
+      <div><label>Gender <span>*</span></label><select id="gender"><option value="">-- Select Gender --</option><option>Female</option><option>Male</option></select></div>
       <div><label>Date of Birth</label><input id="dob" type="date"></div>
-      <div><label>Class Applying For *</label><select id="className"><option value="">-- Select Class --</option><option>Primary 1 (P1)</option><option>Primary 2 (P2)</option><option>Primary 3 (P3)</option><option>Primary 4 (P4)</option><option>Primary 5 (P5)</option><option>Primary 6 (P6)</option><option>Primary 7 (P7)</option><option>Senior 1 (S1)</option><option>Senior 2 (S2)</option><option>Senior 3 (S3)</option><option>Senior 4 (S4)</option><option>Senior 5 (S5)</option><option>Senior 6 (S6)</option></select></div>
-      <div><label>Parent / Guardian Name *</label><input id="parentName" placeholder="e.g. Reagan Oringa"></div>
-      <div><label>Parent Phone Number *</label><input id="phone" placeholder="e.g. 0773052021" type="tel"></div>
+      <div><label>Class Applying For <span>*</span></label><select id="className"><option value="">-- Select Class --</option><option>Primary 1 (P1)</option><option>Primary 2 (P2)</option><option>Primary 3 (P3)</option><option>Primary 4 (P4)</option><option>Primary 5 (P5)</option><option>Primary 6 (P6)</option><option>Primary 7 (P7)</option><option>Senior 1 (S1)</option><option>Senior 2 (S2)</option><option>Senior 3 (S3)</option><option>Senior 4 (S4)</option><option>Senior 5 (S5)</option><option>Senior 6 (S6)</option></select></div>
+      <div><label>Parent / Guardian Name <span>*</span></label><input id="parentName" placeholder="e.g. Reagan Oringa"></div>
+      <div><label>Parent Phone Number <span>*</span></label><input id="phone" placeholder="e.g. 0773052021" type="tel"></div>
       <div><label>Parent Email Address</label><input id="email" type="email" placeholder="e.g. reagan@gmail.com (optional)"></div>
       <div><label>Village / Town</label><input id="village" placeholder="e.g. Hima, Bunkoko"></div>
       <div class="full"><label>Previous School (if any)</label><input id="prevSchool" placeholder="e.g. Abok Seed"></div>
     </div>
-    <button class="submit" onclick="submitForm()">SUBMIT REGISTRATION</button>
+    <button class="submit" onclick="submitForm()">Submit Registration</button>
     <p id="msg"></p>
-    <div style="border-top:1px dashed #ccc; margin-top:15px; padding-top:12px">
-      <p style="text-align:center; font-weight:bold; margin:0">Check Reply Below</p>
+    <div class="divider">
+      <p>Check Reply Below</p>
       <label>Enter Parent Phone to Check Reply</label>
       <input id="checkPhone" placeholder="e.g. 0773052021" type="tel">
-      <button class="check" onclick="checkReply()">CHECK REPLY</button>
+      <button class="check" onclick="checkReply()">Check Reply</button>
       <div id="replyBox"></div>
     </div>
-    <p style="text-align:center; font-size:12px; color:#999">Total Registered: <span id="count">...</span> | Status: <span id="conn">Connecting...</span></p>
-    <p style="text-align:center; font-size:12px"><a href="admin.html" style="color:#1e40af">Admin Login</a></p>
+    <p class="footer-note">Total Registered: <span id="count">...</span> | Status: <span id="conn">Connecting...</span> | <a href="admin.html" style="color:#1e40af">Admin Login</a></p>
   </div>
 </div>
 <script>
   const slidesData = [
-    {img:"https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80", txt:"OUR CLASSROOMS - Bright and Clean"},
-    {img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=80", txt:"LEARNING WITH CARE"},
-    {img:"https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&q=80", txt:"DEDICATED TEACHERS"},
-    {img:"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1200&q=80", txt:"LIBRARY AND READING"},
-    {img:"https://images.unsplash.com/photo-1584697964358-3e14ca57658b?w=1200&q=80", txt:"SCIENCE LAB"},
-    {img:"https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=1200&q=80", txt:"GRADUATION DAY"},
-    {img:"https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&q=80", txt:"SCHOOL COMPOUND"},
-    {img:"https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80", txt:"SPORTS AND PLAYGROUND"},
-    {img:"https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&q=80", txt:"STUDENTS TOGETHER"},
-    {img:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80", txt:"COMPUTER LESSONS"}
+    {img:"https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80", txt:"Our Classrooms - Bright and Clean"},
+    {img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=80", txt:"Learning With Care"},
+    {img:"https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&q=80", txt:"Dedicated Teachers"},
+    {img:"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1200&q=80", txt:"Library and Reading"},
+    {img:"https://images.unsplash.com/photo-1584697964358-3e14ca57658b?w=1200&q=80", txt:"Science Lab"},
+    {img:"https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=1200&q=80", txt:"Graduation Day"},
+    {img:"https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&q=80", txt:"School Compound"},
+    {img:"https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80", txt:"Sports and Playground"},
+    {img:"https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&q=80", txt:"Students Together"},
+    {img:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80", txt:"Computer Lessons"}
   ];
   let current = 0;
   const sliderEl = document.getElementById('bgSlider');
