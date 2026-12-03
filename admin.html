@@ -108,8 +108,8 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
   <input id="adminPass" type="password" placeholder="Enter Admin Password">
   <button onclick="doLogin()">Login</button>
   <p id="loginMsg" style="color:red; font-size:13px"></p>
+  <p style="font-size:12px; color:#94a3b8">Default password: admin123 - change it in code</p>
 </div>
-
 <div class="sidebar">
   <h2>MBALE SCHOOL</h2><small>Registration System</small>
   <div class="menu"><div class="menu-label">MENU</div>
@@ -124,7 +124,6 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
   <a class="side-btn side-blue" href="index.html">Back to Website</a>
   <button class="side-btn side-red" onclick="doLogout()">Logout</button>
 </div>
-
 <div class="main" id="mainArea" style="display:none">
   <div class="top">
     <div><h1>Students Overview</h1><p id="subTitle">0 students - Updated now</p></div>
@@ -136,9 +135,7 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
       <button class="btn-refresh" onclick="loadData()">Refresh</button>
     </div>
   </div>
-
   <div id="chartBox"><h3 style="margin:0 0 10px">Students by Class</h3><div id="chartContent"></div><button onclick="toggleChart()" style="margin-top:12px; padding:9px 14px; border-radius:8px; border:1px solid #e2e8f0; background:white; font-weight:700; cursor:pointer">Close Graph</button></div>
-
   <div class="filters">
     <button class="fbtn active" data-filter="all" onclick="setFilter('all',this)">All Students</button>
     <button class="fbtn" data-filter="Pending" onclick="setFilter('Pending',this)">Pending</button>
@@ -152,18 +149,14 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
     <button class="btn-pdf" onclick="exportPDF()">PDF</button>
     <button class="fbtn" onclick="emptyTrash()" style="color:#dc2626; border-color:#fecaca">Empty Trash</button>
   </div>
-
   <div class="bulk-bar" id="bulkBar"><span id="bulkText">0 selected</span><button style="background:#16a34a; color:white" onclick="bulkApprove()">Approve Selected</button><button style="background:#2563eb; color:white" onclick="bulkReply()">Reply Selected</button><button style="background:#dc2626; color:white" onclick="bulkDelete()">Move to Trash</button><button onclick="clearSelection()">Clear</button></div>
-
   <div class="card">
     <div class="card-head"><h3>Recent Registrations</h3><label><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"> Select All on Page</label></div>
     <div id="tableWrap"><div class="empty">Loading...</div></div>
-    <div class="pagination"><span id="showing">Showing 0 of 0 students</span><span>Show: <select id="perPage" onchange="currentPage=1; render()"><option>5</option><option>10</option><option selected>20</option><option>50</option></select> per page</span><div class="pag" id="pagBtns"></div><span id="pageInfo">Page 1 / 1</span></div>
+    <div class="pagination"><span id="showing">Showing 0 of 0 students</span><span>Show: <select id="perPage" onchange="currentPage=1; render()"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="1000" selected>All</option></select> per page</span><div class="pag" id="pagBtns"></div><span id="pageInfo">Page 1 / 1</span></div>
   </div>
 </div>
-
 <div class="modal-bg" id="replyModal"><div class="modal"><h3>Reply to Student</h3><p id="replyTo" style="color:#64748b; font-size:13px"></p><textarea id="replyText" placeholder="Type your reply... e.g. Congratulations! Your child is admitted to Primary 1. Please come on Monday with birth certificate."></textarea><input id="replyEmail" placeholder="Parent email (optional, for email reply)"><div style="display:flex; gap:8px"><button style="background:#2563eb; color:white; flex:1" onclick="saveReply()">Save Reply</button><button style="background:#16a34a; color:white; flex:1" onclick="saveReplyAndEmail()">Save + Send Email</button><button onclick="closeModal()" style="background:#f1f5f9">Cancel</button></div></div></div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -214,7 +207,7 @@ window.render=()=>{
   let pagHtml=''; pagHtml+=`<button onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>Prev</button>`; for(let i=1;i<=pages;i++){ pagHtml+=`<button class="${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`; } pagHtml+=`<button onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>Next</button>`; document.getElementById('pagBtns').innerHTML=pagHtml;
   if(!pageData.length){ document.getElementById('tableWrap').innerHTML='<div class="empty">No students found. Try another filter or sort.</div>'; return; }
   const colors=["#2563eb","#7c3aed","#db2777","#ea580c","#059669"];
-  let html=`<table><thead><tr><th></th><th class="sortable" onclick="quickSort('name-az')">Student ↕</th><th class="sortable" onclick="quickSort('class-az')">Class ↕</th><th>Parent / Phone</th><th>Email</th><th>Village</th><th>Status</th><th>Actions</th></tr></thead><tbody>`;
+  let html=`<table><thead><tr><th></th><th class="sortable" onclick="quickSort('name-az')">Student</th><th class="sortable" onclick="quickSort('class-az')">Class</th><th>Parent / Phone</th><th>Email</th><th>Village</th><th>Status</th><th>Actions</th></tr></thead><tbody>`;
   html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" onclick="restoreDoc('${x.id}')">Restore</button><button class="del" onclick="permanentDelete('${x.id}')">Delete Forever</button>`:`<button onclick="openReply('${x.id}')">Reply</button><button class="approve" onclick="setStatus('${x.id}','Approved')">Approve</button><button onclick="openWhatsApp('${x.id}')">WhatsApp</button><button onclick="openEmail('${x.id}')">Email</button><button class="reject" onclick="setStatus('${x.id}','Rejected')">Reject</button><button class="del" onclick="moveToTrash('${x.id}')">Trash</button>`}</div></td></tr>`; }).join('');
   html+='</tbody></table>'; document.getElementById('tableWrap').innerHTML=html; updateBulkBar();
 };
