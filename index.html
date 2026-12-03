@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Registration - Mbale</title>
+<style>
+  *{box-sizing:border-box; font-family:Arial}
+  body{margin:0; padding:15px; min-height:100vh}
+  .bg-slider{position:fixed; inset:0; z-index:-2; background:#000; overflow:hidden}
+  .bg-slide{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.2s ease}
+  .bg-slide.active{opacity:1}
+  .bg-overlay{position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(30,64,175,0.55), rgba(0,0,0,0.65))}
+  .bg-caption{position:fixed; bottom:15px; left:0; right:0; text-align:center; color:white; font-weight:bold; font-size:14px; z-index:0; text-shadow:0 2px 8px #000; padding:0 15px; pointer-events:none}
+  .bg-counter{position:fixed; top:12px; right:12px; background:rgba(0,0,0,0.6); color:white; padding:6px 12px; border-radius:20px; font-size:12px; z-index:10}
+  .bg-dots{position:fixed; bottom:40px; left:0; right:0; text-align:center; z-index:10}
+  .dot{display:inline-block; width:9px; height:9px; background:rgba(255,255,255,0.6); border-radius:50%; margin:0 3px; cursor:pointer}
+  .dot.active{background:white; width:22px; border-radius:10px}
+  .card{background:rgba(255,255,255,0.96); max-width:520px; margin:auto; padding:22px; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.4); position:relative; z-index:5}
+  h2{text-align:center; color:#1e40af; margin:5px 0}
+  p.sub{text-align:center; color:#666; font-size:14px; margin-top:0}
+  label{font-weight:bold; font-size:14px; display:block; margin-top:15px}
+  input,select{width:100%; padding:12px; margin-top:5px; border:1px solid #ccc; border-radius:8px; font-size:15px; background:white}
+  button.submit{width:100%; padding:14px; background:#1e40af; color:white; border:none; border-radius:10px; font-size:17px; font-weight:bold; margin-top:20px; cursor:pointer}
+  button.check{width:100%; padding:12px; background:#16a34a; color:white; border:none; border-radius:10px; font-size:15px; font-weight:bold; margin-top:10px; cursor:pointer}
+  #msg{text-align:center; font-weight:bold; margin-top:15px}
+  .success{color:green} .error{color:red}
+  #replyBox{display:none; margin-top:15px}
+  .reply-found{background:#0f172a; color:white; padding:12px; border-radius:12px; margin-bottom:14px; text-align:center}
+  .reply-found span{font-size:12px; opacity:0.8}
+  .reply-card{background:white; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06); text-align:left}
+  .reply-head{padding:14px 16px; display:flex; align-items:center; gap:10px; border-bottom:1px solid #f1f5f9}
+  .reply-avatar{width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; flex-shrink:0}
+  .reply-head b{font-size:15px; display:block}
+  .reply-head span{font-size:12px; color:#64748b}
+  .reply-pill{margin-left:auto; padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; white-space:nowrap}
+  .reply-pill.Replied{background:#dbeafe; color:#1e40af}
+  .reply-pill.Approved{background:#dcfce7; color:#166534}
+  .reply-pill.Pending{background:#fef3c7; color:#92400e}
+  .reply-pill.Rejected{background:#fee2e2; color:#991b1b}
+  .reply-body{padding:14px 16px}
+  .reply-meta{font-size:13px; color:#475569; margin-bottom:10px; line-height:1.7}
+  .reply-meta b{color:#0f172a}
+  .reply-msg{background:#eff6ff; border-left:4px solid #2563eb; padding:12px; border-radius:8px; font-size:14px; line-height:1.6}
+  .reply-msg b{color:#1e40af; display:block; margin-bottom:4px}
+  .reply-wait{background:#fffbeb; border-left:4px solid #f59e0b; padding:12px; border-radius:8px; font-size:14px}
+  .reply-footer{padding:10px 16px; background:#f8fafc; font-size:12px; color:#64748b; display:flex; justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="bg-slider" id="bgSlider"></div>
+<div class="bg-overlay"></div>
+<div class="bg-counter" id="counter">1 / 10</div>
+<div class="bg-dots" id="dots"></div>
+<div class="bg-caption" id="bgCaption">OUR CLASSROOMS - Bright and Clean</div>
+<div class="card">
+  <h2>SCHOOL REGISTRATION</h2>
+  <p class="sub">Mbale District - 2026 Intake</p>
+  <p style="text-align:center; font-size:12px; color:#1e40af; margin:0">Our School - Classrooms, Library, Playground, Science Lab and More</p>
+  <label>Student Full Name *</label>
+  <input id="studentName" placeholder="e.g. Gloria Apwoyo">
+  <label>Gender *</label>
+  <select id="gender"><option value="">-- Select Gender --</option><option>Female</option><option>Male</option></select>
+  <label>Date of Birth</label>
+  <input id="dob" type="date">
+  <label>Class Applying For *</label>
+  <select id="className">
+    <option value="">-- Select Class --</option>
+    <option>Primary 1 (P1)</option><option>Primary 2 (P2)</option><option>Primary 3 (P3)</option>
+    <option>Primary 4 (P4)</option><option>Primary 5 (P5)</option><option>Primary 6 (P6)</option><option>Primary 7 (P7)</option>
+    <option>Senior 1 (S1)</option><option>Senior 2 (S2)</option><option>Senior 3 (S3)</option>
+    <option>Senior 4 (S4)</option><option>Senior 5 (S5)</option><option>Senior 6 (S6)</option>
+  </select>
+  <label>Parent / Guardian Name *</label>
+  <input id="parentName" placeholder="e.g. Reagan Oringa">
+  <label>Parent Phone Number *</label>
+  <input id="phone" placeholder="e.g. 0773052021" type="tel">
+  <label>Parent Email Address</label>
+  <input id="email" type="email" placeholder="e.g. reagan@gmail.com (optional, for email reply)">
+  <label>Village / Town</label>
+  <input id="village" placeholder="e.g. Hima, Bunkoko">
+  <label>Previous School (if any)</label>
+  <input id="prevSchool" placeholder="e.g. Abok Seed">
+  <button class="submit" onclick="submitForm()">SUBMIT REGISTRATION</button>
+  <p id="msg"></p>
+  <div style="border-top:1px dashed #ccc; margin-top:15px; padding-top:12px">
+    <p style="text-align:center; font-weight:bold; margin:0">Check Reply Below</p>
+    <label>Enter Parent Phone to Check Reply</label>
+    <input id="checkPhone" placeholder="e.g. 0773052021" type="tel">
+    <button class="check" onclick="checkReply()">CHECK REPLY</button>
+    <div id="replyBox"></div>
+  </div>
+</div>
+<script>
+  const slidesData = [
+    {img:"https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&q=80", txt:"OUR CLASSROOMS - Bright and Clean"},
+    {img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=80", txt:"LEARNING WITH CARE"},
+    {img:"https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&q=80", txt:"DEDICATED TEACHERS"},
+    {img:"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1200&q=80", txt:"LIBRARY AND READING"},
+    {img:"https://images.unsplash.com/photo-1584697964358-3e14ca57658b?w=1200&q=80", txt:"SCIENCE LAB"},
+    {img:"https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=1200&q=80", txt:"GRADUATION DAY"},
+    {img:"https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&q=80", txt:"SCHOOL COMPOUND"},
+    {img:"https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80", txt:"SPORTS AND PLAYGROUND"},
+    {img:"https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&q=80", txt:"STUDENTS TOGETHER"},
+    {img:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80", txt:"COMPUTER LESSONS"}
+  ];
+  let current = 0;
+  const sliderEl = document.getElementById('bgSlider');
+  const dotsEl = document.getElementById('dots');
+  slidesData.forEach((s, i) => {
+    const img = document.createElement('img');
+    img.src = s.img; img.className = 'bg-slide' + (i===0?' active':'');
+    sliderEl.appendChild(img);
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i===0?' active':'');
+    dot.onclick = () => { showSlide(i); resetTimer(); };
+    dotsEl.appendChild(dot);
+  });
+  function showSlide(n){
+    current = (n + slidesData.length) % slidesData.length;
+    document.querySelectorAll('.bg-slide').forEach((el,i)=> el.classList.toggle('active', i===current));
+    document.querySelectorAll('.dot').forEach((el,i)=> el.classList.toggle('active', i===current));
+    document.getElementById('counter').innerText = (current+1) + ' / ' + slidesData.length;
+    document.getElementById('bgCaption').innerText = slidesData[current].txt;
+  }
+  let timer = setInterval(()=> showSlide(current+1), 5000);
+  function resetTimer(){ clearInterval(timer); timer = setInterval(()=> showSlide(current+1), 5000); }
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAqcxxAUrOmbc1xd7_KYaIHKWDoEMy6o7s",
+  authDomain: "school-registration-5fe9b.firebaseapp.com",
+  projectId: "school-registration-5fe9b",
+  storageBucket: "school-registration-5fe9b.firebasestorage.app",
+  messagingSenderId: "732517279654",
+  appId: "1:732517279654:web:fdf3d4eb82a8b99f545167",
+  measurementId: "G-SZZNDVZQ6B"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+try{
+  await signInAnonymously(auth);
+  document.getElementById('conn').innerText = "Connected";
+  document.getElementById('conn').style.color = "green";
+}catch(e){ document.getElementById('conn').innerText = "Auth: " + e.message; }
+async function updateCount(){
+  try{ const snap = await getDocs(collection(db, "school-registrations")); let c = snap.docs.filter(d=> (d.data().status||"Pending")!=="Deleted").length; document.getElementById('count').innerText = c; }catch(e){ document.getElementById('count').innerText = "0 - Rules blocked"; }
+}
+updateCount();
+window.submitForm = async () => {
+  const msg = document.getElementById('msg');
+  const data = {
+    studentName: document.getElementById('studentName').value.trim(),
+    gender: document.getElementById('gender').value,
+    dob: document.getElementById('dob').value,
+    className: document.getElementById('className').value,
+    parentName: document.getElementById('parentName').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    village: document.getElementById('village').value.trim(),
+    prevSchool: document.getElementById('prevSchool').value.trim(),
+    createdAt: serverTimestamp(), status: "Pending"
+  };
+  if(!data.studentName || !data.className || !data.parentName || !data.phone){
+    msg.innerText = "Please fill Student Name, Class, Parent Name and Phone"; msg.className = "error"; return;
+  }
+  if(data.email && !data.email.includes("@")){ msg.innerText = "Email is not valid"; msg.className="error"; return; }
+  msg.innerText = "Saving..."; msg.className = "";
+  try {
+    await addDoc(collection(db, "school-registrations"), data);
+    msg.innerText = "Submitted!";
+    msg.className = "success";
+    document.querySelectorAll('input').forEach(i=>{ if(i.id!=="checkPhone") i.value=''; }); document.querySelectorAll('select').forEach(s=>s.value='');
+    updateCount();
+  } catch(e){ msg.innerText = "Error: " + e.message; msg.className="error"; }
+};
+window.checkReply = async () => {
+  const phone = document.getElementById('checkPhone').value.trim();
+  const box = document.getElementById('replyBox');
+  if(!phone){ alert("Enter phone number"); return; }
+  box.style.display = "block";
+  box.innerHTML = `<div style="text-align:center; padding:20px; background:white; border-radius:12px">Searching for <b>${phone}</b>...</div>`;
+  try{
+    const snap = await getDocs(collection(db, "school-registrations"));
+    let found = [];
+    snap.forEach(d=>{ let x = {id:d.id, ...d.data()}; if(x.phone && x.phone.replace(/\D/g,'').slice(-9) === phone.replace(/\D/g,'').slice(-9) && (x.status||"Pending")!=="Deleted") found.push(x); });
+    if(!found.length){
+      box.innerHTML = `<div class="reply-card"><div class="reply-body" style="text-align:center"><b>No Registration Found</b><br><span style="color:#64748b">No student with phone <b>${phone}</b>.<br>Check number or register first.</span></div></div>`;
+      return;
+    }
+    let html = `<div class="reply-found"><b>Found ${found.length} Student(s)</b><br><span>Phone: ${phone}</span></div>`;
+    const colors = ["#2563eb","#7c3aed","#db2777","#ea580c","#059669"];
+    html += found.map((x,i)=>{
+      let initial = (x.studentName||"?").charAt(0).toUpperCase();
+      let color = colors[i % colors.length];
+      let status = x.status || "Pending";
+      let date = x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : "";
+      let replyHTML = x.adminReply
+        ? `<div class="reply-msg"><b>SCHOOL REPLY:</b>${x.adminReply}</div>`
+        : `<div class="reply-wait"><b>School has not replied yet.</b><br>Please check again later or WhatsApp school.</div>`;
+      return `
+      <div class="reply-card">
+        <div class="reply-head">
+          <div class="reply-avatar" style="background:${color}">${initial}</div>
+          <div><b>${x.studentName}</b><span>${x.className} - ${x.gender||''} - ${date}</span></div>
+          <span class="reply-pill ${status}">${status.toUpperCase()}</span>
+        </div>
+        <div class="reply-body">
+          <div class="reply-meta">
+            <b>Parent:</b> ${x.parentName}<br>
+            <b>Phone:</b> ${x.phone}<br>
+            <b>Email:</b> ${x.email || 'No email'}<br>
+            <b>Village:</b> ${x.village || '-'}<br>
+            <b>Prev School:</b> ${x.prevSchool || '-'}
+          </div>
+          ${replyHTML}
+        </div>
+        <div class="reply-footer"><span>Student ${i+1} of ${found.length}</span><span>Mbale School - 2026</span></div>
+      </div>`;
+    }).join('');
+    box.innerHTML = html;
+  }catch(e){ box.innerHTML = "Error: " + e.message; }
+};
+</script>
+</body>
+</html>
