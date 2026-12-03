@@ -167,7 +167,7 @@ try{ await signInAnonymously(auth); }catch(e){ console.log("Auth error", e); }
 let allData=[], filtered=[], currentFilter='all', currentPage=1, selected=new Set(), replyId=null;
 let sortState = { key: null, up: true };
 const PASS="admin123";
-// FIXED: clearAllFilters defined BEFORE showMain is ever called
+// ALL FUNCTIONS DEFINED FIRST - DO NOT CALL showMain BEFORE THIS POINT
 function clearAllFilters(silent){
   const s=document.getElementById('searchInput'); if(s) s.value='';
   const c=document.getElementById('classFilter'); if(c) c.value='';
@@ -175,15 +175,11 @@ function clearAllFilters(silent){
   const d=document.getElementById('dateFilter'); if(d) d.value='';
   currentFilter='all'; currentPage=1;
   document.querySelectorAll('.fbtn').forEach(b=> b.classList.toggle('active', b.dataset.filter==='all'));
-  if(!silent && typeof applyFilters==='function') applyFilters();
+  if(!silent) applyFilters();
 }
-window.clearAllFilters = clearAllFilters;
-if(localStorage.getItem('adminLogged')==='yes'){ showMain(); } else { document.getElementById('loginScreen').style.display='block'; }
-window.doLogin=()=>{ const v=document.getElementById('adminPass').value; if(v===PASS){ localStorage.setItem('adminLogged','yes'); showMain(); } else { document.getElementById('loginMsg').innerText='Wrong password'; } };
-window.doLogout=()=>{ localStorage.removeItem('adminLogged'); location.reload(); };
 function showMain(){ document.getElementById('loginScreen').style.display='none'; document.getElementById('mainArea').style.display='block'; clearAllFilters(true); loadData(); }
-window.loadData=async()=>{
-  document.getElementById('tableWrap').innerHTML='<div class="empty">Loading your 11 students from Firebase... Please wait 3 seconds...</div>';
+async function loadData(){
+  document.getElementById('tableWrap').innerHTML='<div class="empty">Loading your students from Firebase... Please wait 3 seconds...</div>';
   try{
     const snap=await getDocs(collection(db,"school-registrations"));
     allData=[]; snap.forEach(d=> allData.push({id:d.id, ...d.data()}));
@@ -194,16 +190,15 @@ window.loadData=async()=>{
     document.getElementById('tableWrap').innerHTML='<div class="empty" style="color:red"><b>ERROR loading data:</b><br>'+e.message+'<br><br>Check internet, then click Refresh. Data is safe in Firebase.</div>';
     alert("Error loading: "+e.message);
   }
-};
+}
 function updateCounts(){
   const c={all:0,Pending:0,Approved:0,Replied:0,Rejected:0,Deleted:0};
   allData.forEach(x=>{ let s=x.status||"Pending"; if(s==="Deleted") c.Deleted++; else { c.all++; if(c[s]!==undefined) c[s]++; } });
   document.getElementById('countAll').innerText=c.all; document.getElementById('countPending').innerText=c.Pending; document.getElementById('countApproved').innerText=c.Approved; document.getElementById('countReplied').innerText=c.Replied; document.getElementById('countRejected').innerText=c.Rejected; document.getElementById('countTrash').innerText=c.Deleted;
   document.getElementById('miniStats').innerText=`Total: ${c.all} | Pending: ${c.Pending} | Approved: ${c.Approved}`;
 }
-window.setFilter=(f,el)=>{ currentFilter=f; currentPage=1; document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el) el.classList.add('active'); document.querySelector(`.menu a[data-filter="${f}"]`)?.classList.add('active'); applyFilters(); };
-document.querySelectorAll('.menu a').forEach(a=> a.onclick=()=> setFilter(a.dataset.filter,a));
-window.applyFilters=()=>{
+function setFilter(f,el){ currentFilter=f; currentPage=1; document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el) el.classList.add('active'); document.querySelector(`.menu a[data-filter="${f}"]`)?.classList.add('active'); applyFilters(); }
+function applyFilters(){
   const q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
   const cls=document.getElementById('classFilter').value; const gen=document.getElementById('genderFilter').value; const dt=document.getElementById('dateFilter').value; const sort=document.getElementById('sortSelect').value;
   filtered=allData.filter(x=>{ let s=x.status||"Pending"; if(currentFilter==='all'){ if(s==='Deleted') return false; } else if(s!==currentFilter) return false; if(cls && x.className!==cls) return false; if(gen && x.gender!==gen) return false; if(dt){ let d=x.createdAt?.toDate ? x.createdAt.toDate().toISOString().slice(0,10) : ''; if(d!==dt) return false; } if(q){ let hay=`${x.studentName||''} ${x.parentName||''} ${x.phone||''} ${x.email||''} ${x.village||''} ${x.className||''}`.toLowerCase(); if(!hay.includes(q)) return false; } return true; });
@@ -225,13 +220,13 @@ window.applyFilters=()=>{
     });
   }
   currentPage=1; render();
-};
-window.toggleSort=(key)=>{
+}
+function toggleSort(key){
   if(sortState.key===key){ sortState.up = !sortState.up; } else { sortState.key=key; sortState.up=true; }
   applyFilters();
-};
+}
 function arrowFor(key){ if(sortState.key!==key) return '↕'; return sortState.up ? '↑' : '↓'; }
-window.render=()=>{
+function render(){
   const per=parseInt(document.getElementById('perPage').value); const total=filtered.length; const pages=Math.max(1, Math.ceil(total/per)); if(currentPage>pages) currentPage=pages;
   const start=(currentPage-1)*per; const pageData=filtered.slice(start,start+per);
   document.getElementById('subTitle').innerText=`${total} students - Updated ${new Date().toLocaleTimeString()}`;
@@ -242,13 +237,17 @@ window.render=()=>{
   let html=`<table><thead><tr><th></th><th class="sortable" onclick="toggleSort('name')">STUDENT ${arrowFor('name')}</th><th class="sortable" onclick="toggleSort('class')">CLASS ${arrowFor('class')}</th><th class="sortable" onclick="toggleSort('parent')">PARENT / PHONE ${arrowFor('parent')}</th><th>EMAIL</th><th>VILLAGE</th><th class="sortable" onclick="toggleSort('date')">DATE ${arrowFor('date')}</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>`;
   html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" onclick="restoreDoc('${x.id}')">Restore</button><button class="del" onclick="permanentDelete('${x.id}')">Delete Forever</button>`:`<button onclick="openReply('${x.id}')">Reply</button><button class="approve" onclick="setStatus('${x.id}','Approved')">Approve</button><button onclick="openWhatsApp('${x.id}')">WhatsApp</button><button onclick="openEmail('${x.id}')">Email</button><button class="reject" onclick="setStatus('${x.id}','Rejected')">Reject</button><button class="del" onclick="moveToTrash('${x.id}')">Trash</button>`}</div></td></tr>`; }).join('');
   html+='</tbody></table>'; document.getElementById('tableWrap').innerHTML=html; updateBulkBar();
-};
+}
+function updateBulkBar(){ const bar=document.getElementById('bulkBar'); if(selected.size>0){ bar.style.display='flex'; document.getElementById('bulkText').innerText=`${selected.size} selected`; } else bar.style.display='none'; }
+// Expose to window for onclick=""
+window.clearAllFilters=clearAllFilters; window.loadData=loadData; window.setFilter=setFilter; window.applyFilters=applyFilters; window.toggleSort=toggleSort; window.render=render;
+window.doLogin=()=>{ const v=document.getElementById('adminPass').value; if(v===PASS){ localStorage.setItem('adminLogged','yes'); showMain(); } else { document.getElementById('loginMsg').innerText='Wrong password'; } };
+window.doLogout=()=>{ localStorage.removeItem('adminLogged'); location.reload(); };
 window.quickSort=(v)=>{ document.getElementById('sortSelect').value=v; applyFilters(); };
 window.goPage=(p)=>{ currentPage=p; render(); };
 window.toggleSelect=(id,el)=>{ if(el.checked) selected.add(id); else selected.delete(id); updateBulkBar(); };
 window.toggleSelectAll=(el)=>{ const per=parseInt(document.getElementById('perPage').value); const pageData=filtered.slice((currentPage-1)*per, currentPage*per); pageData.forEach(x=>{ if(el.checked) selected.add(x.id); else selected.delete(x.id); }); render(); };
 window.clearSelection=()=>{ selected.clear(); render(); };
-function updateBulkBar(){ const bar=document.getElementById('bulkBar'); if(selected.size>0){ bar.style.display='flex'; document.getElementById('bulkText').innerText=`${selected.size} selected`; } else bar.style.display='none'; }
 window.bulkApprove=async()=>{ for(let id of selected) await updateDoc(doc(db,"school-registrations",id),{status:"Approved"}); selected.clear(); loadData(); };
 window.bulkDelete=async()=>{ if(!confirm('Move selected to Trash?')) return; for(let id of selected) await updateDoc(doc(db,"school-registrations",id),{status:"Deleted"}); selected.clear(); loadData(); };
 window.bulkReply=()=>{ if(selected.size===0) return; const txt=prompt('Type reply for all selected:'); if(!txt) return; selected.forEach(async id=>{ await updateDoc(doc(db,"school-registrations",id),{adminReply:txt, status:"Replied"}); }); setTimeout(loadData,800); };
@@ -266,6 +265,9 @@ window.openEmail=(id)=>{ let x=allData.find(d=>d.id===id); if(!x.email){ alert('
 window.exportCSV=()=>{ let rows=[['Student','Gender','DOB','Class','Parent','Phone','Email','Village','Prev School','Status','Reply']]; filtered.forEach(x=> rows.push([x.studentName,x.gender,x.dob,x.className,x.parentName,x.phone,x.email,x.village,x.prevSchool,x.status,x.adminReply||''])); let csv=rows.map(r=> r.map(c=> '"'+(c||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='students.csv'; a.click(); };
 window.exportPDF=()=>{ let w=window.open(''); w.document.write('<h2>Mbale School - Students</h2><table border="1" cellpadding="6" style="border-collapse:collapse; font-size:12px"><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Status</th></tr>'+filtered.map(x=>`<tr><td>${x.studentName}</td><td>${x.className}</td><td>${x.parentName}</td><td>${x.phone}</td><td>${x.status}</td></tr>`).join('')+'</table>'); w.print(); };
 window.toggleChart=()=>{ let box=document.getElementById('chartBox'); if(box.style.display==='block'){ box.style.display='none'; return; } let counts={}; filtered.forEach(x=> counts[x.className]=(counts[x.className]||0)+1); let max=Math.max(1,...Object.values(counts)); let html=Object.entries(counts).map(([k,v])=> `<div class="bar-row"><span>${k}</span><div class="bar" style="width:${(v/max*70)+10}%"></div><b>${v}</b></div>`).join('') || 'No data'; document.getElementById('chartContent').innerHTML=html; box.style.display='block'; };
+document.querySelectorAll('.menu a').forEach(a=> a.onclick=()=> setFilter(a.dataset.filter,a));
+// LOGIN CHECK LAST - AFTER ALL FUNCTIONS EXIST
+if(localStorage.getItem('adminLogged')==='yes'){ showMain(); } else { document.getElementById('loginScreen').style.display='block'; }
 </script>
 </body>
 </html>
