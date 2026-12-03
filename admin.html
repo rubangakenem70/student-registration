@@ -3,12 +3,11 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Dashboard - School Registration</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box; font-family:'Inter',Arial,sans-serif}
+*{box-sizing:border-box; font-family:Arial,sans-serif}
 body{margin:0; background:#f1f5f9; display:flex; min-height:100vh; color:#1e293b}
 .sidebar{width:250px; background:#0f172a; color:white; padding:20px 14px; flex-shrink:0; position:fixed; top:0; bottom:0; left:0; overflow-y:auto; z-index:20}
-.sidebar h2{font-family:'Playfair Display',serif; margin:0; font-size:20px; color:white}
+.sidebar h2{margin:0; font-size:20px}
 .sidebar small{color:#94a3b8; font-size:12px}
 .menu{margin-top:22px}
 .menu-label{font-size:11px; letter-spacing:1.5px; color:#64748b; font-weight:800; padding:0 10px; margin-bottom:8px}
@@ -25,7 +24,7 @@ body{margin:0; background:#f1f5f9; display:flex; min-height:100vh; color:#1e293b
 .side-red{background:#dc2626; color:white; border:none; width:100%; cursor:pointer}
 .main{flex:1; margin-left:250px; padding:22px; min-width:0}
 .top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap}
-.top h1{margin:0; font-size:24px; font-family:'Playfair Display',serif}
+.top h1{margin:0; font-size:24px}
 .top p{margin:4px 0 0; color:#64748b; font-size:13px}
 .search-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
 .search-row input{padding:11px 14px; border:1.5px solid #e2e8f0; border-radius:10px; width:300px; font-size:14px; background:white; outline:none}
@@ -50,8 +49,8 @@ body{margin:0; background:#f1f5f9; display:flex; min-height:100vh; color:#1e293b
 .card-head label{font-size:13px; color:#64748b; cursor:pointer}
 table{width:100%; border-collapse:collapse; font-size:13px}
 th{text-align:left; padding:12px 10px; color:#64748b; font-size:11px; letter-spacing:0.8px; text-transform:uppercase; border-top:1px solid #f1f5f9; border-bottom:1px solid #f1f5f9; background:#f8fafc; white-space:nowrap}
-th.sortable{cursor:pointer; user-select:none}
-th.sortable:hover{color:#2563eb}
+th.sortable{cursor:pointer; user-select:none; color:#1e40af}
+th.sortable:hover{color:#2563eb; background:#eff6ff}
 td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 .student{display:flex; align-items:center; gap:10px}
 .avatar{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; flex-shrink:0}
@@ -103,12 +102,11 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 <body>
 <button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">Menu</button>
 <div id="loginScreen" class="login-wrap" style="display:none; position:fixed; inset:0; margin:auto; height:fit-content; z-index:100">
-  <h2 style="font-family:'Playfair Display',serif; color:#1e40af; margin:0">Mbale School</h2>
+  <h2 style="color:#1e40af; margin:0">Mbale School</h2>
   <p style="color:#64748b; font-size:14px">Admin Login</p>
   <input id="adminPass" type="password" placeholder="Enter Admin Password">
   <button onclick="doLogin()">Login</button>
   <p id="loginMsg" style="color:red; font-size:13px"></p>
-  <p style="font-size:12px; color:#94a3b8">Default password: admin123 - change it in code</p>
 </div>
 <div class="sidebar">
   <h2>MBALE SCHOOL</h2><small>Registration System</small>
@@ -165,6 +163,7 @@ const firebaseConfig = { apiKey: "AIzaSyAqcxxAUrOmbc1xd7_KYaIHKWDoEMy6o7s", auth
 const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);
 try{ await signInAnonymously(auth); }catch(e){}
 let allData=[], filtered=[], currentFilter='all', currentPage=1, selected=new Set(), replyId=null;
+let sortState = { key: null, up: true };
 const PASS="admin123";
 if(localStorage.getItem('adminLogged')==='yes'){ showMain(); } else { document.getElementById('loginScreen').style.display='block'; }
 window.doLogin=()=>{ const v=document.getElementById('adminPass').value; if(v===PASS){ localStorage.setItem('adminLogged','yes'); showMain(); } else { document.getElementById('loginMsg').innerText='Wrong password'; } };
@@ -197,8 +196,24 @@ window.applyFilters=()=>{
     if(sort==='parent-az') return (a.parentName||'').localeCompare(b.parentName||'');
     return 0;
   });
+  if(sortState.key){
+    filtered.sort((a,b)=>{
+      let va = sortState.key==='name' ? (a.studentName||'') : sortState.key==='class' ? (a.className||'') : sortState.key==='parent' ? (a.parentName||'') : sortState.key==='date' ? (a.createdAt?.seconds||0) : '';
+      let vb = sortState.key==='name' ? (b.studentName||'') : sortState.key==='class' ? (b.className||'') : sortState.key==='parent' ? (b.parentName||'') : sortState.key==='date' ? (b.createdAt?.seconds||0) : '';
+      if(typeof va==='number') return sortState.up ? va-vb : vb-va;
+      return sortState.up ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+    });
+  }
   currentPage=1; render();
 };
+window.toggleSort=(key)=>{
+  if(sortState.key===key){ sortState.up = !sortState.up; } else { sortState.key=key; sortState.up=true; }
+  applyFilters();
+};
+function arrowFor(key){
+  if(sortState.key!==key) return '↕';
+  return sortState.up ? '↑' : '↓';
+}
 window.render=()=>{
   const per=parseInt(document.getElementById('perPage').value); const total=filtered.length; const pages=Math.max(1, Math.ceil(total/per)); if(currentPage>pages) currentPage=pages;
   const start=(currentPage-1)*per; const pageData=filtered.slice(start,start+per);
@@ -207,8 +222,8 @@ window.render=()=>{
   let pagHtml=''; pagHtml+=`<button onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>Prev</button>`; for(let i=1;i<=pages;i++){ pagHtml+=`<button class="${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`; } pagHtml+=`<button onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>Next</button>`; document.getElementById('pagBtns').innerHTML=pagHtml;
   if(!pageData.length){ document.getElementById('tableWrap').innerHTML='<div class="empty">No students found. Try another filter or sort.</div>'; return; }
   const colors=["#2563eb","#7c3aed","#db2777","#ea580c","#059669"];
-  let html=`<table><thead><tr><th></th><th class="sortable" onclick="quickSort('name-az')">Student</th><th class="sortable" onclick="quickSort('class-az')">Class</th><th>Parent / Phone</th><th>Email</th><th>Village</th><th>Status</th><th>Actions</th></tr></thead><tbody>`;
-  html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" onclick="restoreDoc('${x.id}')">Restore</button><button class="del" onclick="permanentDelete('${x.id}')">Delete Forever</button>`:`<button onclick="openReply('${x.id}')">Reply</button><button class="approve" onclick="setStatus('${x.id}','Approved')">Approve</button><button onclick="openWhatsApp('${x.id}')">WhatsApp</button><button onclick="openEmail('${x.id}')">Email</button><button class="reject" onclick="setStatus('${x.id}','Rejected')">Reject</button><button class="del" onclick="moveToTrash('${x.id}')">Trash</button>`}</div></td></tr>`; }).join('');
+  let html=`<table><thead><tr><th></th><th class="sortable" onclick="toggleSort('name')">STUDENT ${arrowFor('name')}</th><th class="sortable" onclick="toggleSort('class')">CLASS ${arrowFor('class')}</th><th class="sortable" onclick="toggleSort('parent')">PARENT / PHONE ${arrowFor('parent')}</th><th>EMAIL</th><th>VILLAGE</th><th class="sortable" onclick="toggleSort('date')">DATE ${arrowFor('date')}</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>`;
+  html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" onclick="restoreDoc('${x.id}')">Restore</button><button class="del" onclick="permanentDelete('${x.id}')">Delete Forever</button>`:`<button onclick="openReply('${x.id}')">Reply</button><button class="approve" onclick="setStatus('${x.id}','Approved')">Approve</button><button onclick="openWhatsApp('${x.id}')">WhatsApp</button><button onclick="openEmail('${x.id}')">Email</button><button class="reject" onclick="setStatus('${x.id}','Rejected')">Reject</button><button class="del" onclick="moveToTrash('${x.id}')">Trash</button>`}</div></td></tr>`; }).join('');
   html+='</tbody></table>'; document.getElementById('tableWrap').innerHTML=html; updateBulkBar();
 };
 window.quickSort=(v)=>{ document.getElementById('sortSelect').value=v; applyFilters(); };
