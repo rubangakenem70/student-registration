@@ -64,12 +64,16 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 .pill.Rejected{background:#fee2e2; color:#991b1b}
 .pill.Deleted{background:#f1f5f9; color:#64748b}
 .small{font-size:11px; color:#64748b}
-.act{display:flex; gap:5px; flex-wrap:wrap}
-.act button{padding:7px 9px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer; font-size:12px; font-weight:700}
-.act button.approve{background:#dcfce7; border-color:#bbf7d0; color:#166534}
-.act button.reject{background:#fee2e2; border-color:#fecaca; color:#991b1b}
-.act button.restore{background:#dbeafe; border-color:#bfdbfe; color:#1e40af}
-.act button.del{background:#fef2f2; border-color:#fecaca; color:#991b1b}
+.act{display:flex; gap:4px; flex-wrap:wrap}
+.act button{width:36px; height:36px; border-radius:10px; border:1px solid #e2e8f0; background:white; cursor:pointer; font-size:17px; display:flex; align-items:center; justify-content:center; padding:0}
+.act button:hover{transform:scale(1.1); border-color:#2563eb}
+.act button.approve{background:#dcfce7; border-color:#bbf7d0}
+.act button.reject{background:#fee2e2; border-color:#fecaca}
+.act button.restore{background:#dbeafe; border-color:#bfdbfe}
+.act button.del{background:#fef2f2; border-color:#fecaca}
+.act button.reply{background:#dbeafe; border-color:#bfdbfe}
+.act button.wa{background:#dcfce7; border-color:#bbf7d0}
+.act button.mail{background:#fef9c3; border-color:#fde68a}
 .pagination{display:flex; justify-content:space-between; align-items:center; padding:16px 20px; flex-wrap:wrap; gap:10px; font-size:13px; color:#64748b}
 .pag{display:flex; gap:6px; align-items:center}
 .pag button{padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer; font-weight:700}
@@ -79,8 +83,8 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 .modal-bg{display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:50; align-items:center; justify-content:center; padding:15px}
 .modal{background:white; border-radius:16px; width:100%; max-width:520px; padding:22px; max-height:90vh; overflow-y:auto}
 .modal h3{margin:0 0 10px}
-.modal textarea{width:100%; min-height:120px; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:14px; outline:none}
-.modal input{width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:8px}
+.modal textarea{width:100%; min-height:130px; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:14px; outline:none}
+.modal input,.modal select{width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:10px; margin-top:8px; font-size:14px; background:white}
 .modal button{padding:11px 16px; border-radius:10px; border:none; font-weight:700; cursor:pointer; margin-top:10px}
 .login-wrap{max-width:420px; margin:60px auto; background:white; padding:28px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.15); text-align:center}
 .login-wrap input{width:100%; padding:13px; margin-top:10px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:15px}
@@ -156,7 +160,23 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
     <div class="pagination"><span id="showing">Showing 0 of 0 students</span><span>Show: <select id="perPage" onchange="currentPage=1; render()"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="1000" selected>All</option></select> per page</span><div class="pag" id="pagBtns"></div><span id="pageInfo">Page 1 / 1</span></div>
   </div>
 </div>
-<div class="modal-bg" id="replyModal"><div class="modal"><h3>Reply to Student</h3><p id="replyTo" style="color:#64748b; font-size:13px"></p><textarea id="replyText" placeholder="Type your reply... e.g. Congratulations! Your child is admitted to Primary 1. Please come on Monday with birth certificate."></textarea><input id="replyEmail" placeholder="Parent email (optional, for email reply)"><div style="display:flex; gap:8px"><button style="background:#2563eb; color:white; flex:1" onclick="saveReply()">Save Reply</button><button style="background:#16a34a; color:white; flex:1" onclick="saveReplyAndEmail()">Save + Send Email</button><button onclick="closeModal()" style="background:#f1f5f9">Cancel</button></div></div></div>
+<div class="modal-bg" id="replyModal"><div class="modal">
+<h3>Reply to Student</h3>
+<p id="replyTo" style="color:#64748b; font-size:13px"></p>
+<label style="font-size:12px; font-weight:800; color:#1e40af">CHOOSE REPLY TYPE:</label>
+<select id="replyTemplate" onchange="setReplyTemplate()">
+<option value="">-- Select Reply Type --</option>
+<option value="admitted">✅ Admitted</option>
+<option value="interview">📞 Interview</option>
+<option value="tryelsewhere">⚠️ Try Elsewhere</option>
+<option value="rejected">❌ Rejected</option>
+<option value="custom">✍️ Custom Message</option>
+</select>
+<textarea id="replyText" placeholder="Select a reply type above, message will appear here automatically. You can edit it before sending."></textarea>
+<input id="replyEmail" placeholder="Parent email (optional, for email reply)">
+<div style="display:flex; gap:8px"><button style="background:#2563eb; color:white; flex:1" onclick="saveReply()">Save Reply</button><button style="background:#16a34a; color:white; flex:1" onclick="saveReplyAndEmail()">Save + Send Email</button><button onclick="closeModal()" style="background:#f1f5f9">Cancel</button></div>
+<p style="font-size:11px; color:#64748b; margin-top:8px">Admitted = Status becomes Approved. Interview = Status becomes Replied. Try Elsewhere / Rejected = Status becomes Rejected.</p>
+</div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -167,7 +187,6 @@ try{ await signInAnonymously(auth); }catch(e){ console.log("Auth error", e); }
 let allData=[], filtered=[], currentFilter='all', currentPage=1, selected=new Set(), replyId=null;
 let sortState = { key: null, up: true };
 const PASS="admin123";
-// ALL FUNCTIONS DEFINED FIRST - DO NOT CALL showMain BEFORE THIS POINT
 function clearAllFilters(silent){
   const s=document.getElementById('searchInput'); if(s) s.value='';
   const c=document.getElementById('classFilter'); if(c) c.value='';
@@ -235,11 +254,10 @@ function render(){
   if(!pageData.length){ document.getElementById('tableWrap').innerHTML='<div class="empty">No students found for this search/filter.<br>Click <b>Clear Search</b> button at top.</div>'; return; }
   const colors=["#2563eb","#7c3aed","#db2777","#ea580c","#059669"];
   let html=`<table><thead><tr><th></th><th class="sortable" onclick="toggleSort('name')">STUDENT ${arrowFor('name')}</th><th class="sortable" onclick="toggleSort('class')">CLASS ${arrowFor('class')}</th><th class="sortable" onclick="toggleSort('parent')">PARENT / PHONE ${arrowFor('parent')}</th><th>EMAIL</th><th>VILLAGE</th><th class="sortable" onclick="toggleSort('date')">DATE ${arrowFor('date')}</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>`;
-  html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" onclick="restoreDoc('${x.id}')">Restore</button><button class="del" onclick="permanentDelete('${x.id}')">Delete Forever</button>`:`<button onclick="openReply('${x.id}')">Reply</button><button class="approve" onclick="setStatus('${x.id}','Approved')">Approve</button><button onclick="openWhatsApp('${x.id}')">WhatsApp</button><button onclick="openEmail('${x.id}')">Email</button><button class="reject" onclick="setStatus('${x.id}','Rejected')">Reject</button><button class="del" onclick="moveToTrash('${x.id}')">Trash</button>`}</div></td></tr>`; }).join('');
+  html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" title="Restore" onclick="restoreDoc('${x.id}')">♻️</button><button class="del" title="Delete Forever" onclick="permanentDelete('${x.id}')">❌</button>`:`<button class="reply" title="Reply - Admitted / Interview / Try Elsewhere / Rejected" onclick="openReply('${x.id}')">💬</button><button class="approve" title="Approve" onclick="setStatus('${x.id}','Approved')">✅</button><button class="wa" title="WhatsApp" onclick="openWhatsApp('${x.id}')">💚</button><button class="mail" title="Email" onclick="openEmail('${x.id}')">✉️</button><button class="reject" title="Reject" onclick="setStatus('${x.id}','Rejected')">❌</button><button class="del" title="Move to Trash" onclick="moveToTrash('${x.id}')">🗑️</button>`}</div></td></tr>`; }).join('');
   html+='</tbody></table>'; document.getElementById('tableWrap').innerHTML=html; updateBulkBar();
 }
 function updateBulkBar(){ const bar=document.getElementById('bulkBar'); if(selected.size>0){ bar.style.display='flex'; document.getElementById('bulkText').innerText=`${selected.size} selected`; } else bar.style.display='none'; }
-// Expose to window for onclick=""
 window.clearAllFilters=clearAllFilters; window.loadData=loadData; window.setFilter=setFilter; window.applyFilters=applyFilters; window.toggleSort=toggleSort; window.render=render;
 window.doLogin=()=>{ const v=document.getElementById('adminPass').value; if(v===PASS){ localStorage.setItem('adminLogged','yes'); showMain(); } else { document.getElementById('loginMsg').innerText='Wrong password'; } };
 window.doLogout=()=>{ localStorage.removeItem('adminLogged'); location.reload(); };
@@ -256,10 +274,31 @@ window.moveToTrash=async(id)=>{ if(!confirm('Move to Trash?')) return; await upd
 window.restoreDoc=async(id)=>{ await updateDoc(doc(db,"school-registrations",id),{status:"Pending"}); loadData(); };
 window.permanentDelete=async(id)=>{ if(!confirm('Delete FOREVER? Cannot undo.')) return; await deleteDoc(doc(db,"school-registrations",id)); loadData(); };
 window.emptyTrash=async()=>{ let trash=allData.filter(x=>(x.status||"Pending")==="Deleted"); if(!trash.length){ alert('Trash is already empty'); return; } if(!confirm(`Delete ${trash.length} students FOREVER?`)) return; for(let x of trash) await deleteDoc(doc(db,"school-registrations",x.id)); loadData(); };
-window.openReply=(id)=>{ replyId=id; let x=allData.find(d=>d.id===id); document.getElementById('replyTo').innerText=`To: ${x.parentName} - ${x.studentName} (${x.className})`; document.getElementById('replyText').value=x.adminReply||''; document.getElementById('replyEmail').value=x.email||''; document.getElementById('replyModal').style.display='flex'; };
+window.openReply=(id)=>{ replyId=id; let x=allData.find(d=>d.id===id); document.getElementById('replyTo').innerText=`To: ${x.parentName} - ${x.studentName} (${x.className})`; document.getElementById('replyTemplate').value=''; document.getElementById('replyText').value=x.adminReply||''; document.getElementById('replyEmail').value=x.email||''; document.getElementById('replyModal').style.display='flex'; };
 window.closeModal=()=>{ document.getElementById('replyModal').style.display='none'; };
-window.saveReply=async()=>{ let txt=document.getElementById('replyText').value.trim(); if(!txt){ alert('Type reply first'); return; } await updateDoc(doc(db,"school-registrations",replyId),{adminReply:txt, status:"Replied"}); closeModal(); loadData(); };
-window.saveReplyAndEmail=async()=>{ await saveReply(); let email=document.getElementById('replyEmail').value; if(email) window.open(`mailto:${email}?subject=School Reply - Mbale School&body=${encodeURIComponent(document.getElementById('replyText').value)}`); };
+window.setReplyTemplate=()=>{
+  let x=allData.find(d=>d.id===replyId); if(!x) return;
+  let type=document.getElementById('replyTemplate').value;
+  let name=x.studentName||'your child'; let cls=x.className||'the class'; let parent=x.parentName||'Parent';
+  let msg='';
+  if(type==='admitted'){ msg=`Hello ${parent},\n\nCongratulations! ${name} has been ADMITTED to ${cls} at Mbale School.\n\nPlease come to school on Monday at 8:00 AM with birth certificate, previous report card, and 2 passport photos for registration.\n\nWelcome to Mbale School!`; }
+  else if(type==='interview'){ msg=`Hello ${parent},\n\nThank you for applying for ${name} to join ${cls} at Mbale School.\n\n${name} is invited for an INTERVIEW on Monday at 9:00 AM at the school office.\n\nPlease come with ${name}, birth certificate, and previous report card.\n\nWe look forward to seeing you.`; }
+  else if(type==='tryelsewhere'){ msg=`Hello ${parent},\n\nThank you for applying for ${name} to join ${cls} at Mbale School.\n\nUnfortunately, our ${cls} class is full / we cannot admit ${name} at this time.\n\nPlease TRY ELSEWHERE or try again next term. We appreciate your interest in Mbale School.`; }
+  else if(type==='rejected'){ msg=`Hello ${parent},\n\nThank you for applying for ${name} to join ${cls} at Mbale School.\n\nWe are sorry to inform you that the application was NOT successful / REJECTED.\n\nPlease feel free to contact the school office for more guidance.`; }
+  else if(type==='custom'){ msg=''; }
+  document.getElementById('replyText').value=msg;
+};
+window.saveReply=async()=>{
+  let txt=document.getElementById('replyText').value.trim(); if(!txt){ alert('Select a reply type first, or type reply'); return; }
+  let type=document.getElementById('replyTemplate').value;
+  let newStatus='Replied';
+  if(type==='admitted') newStatus='Approved';
+  if(type==='tryelsewhere' || type==='rejected') newStatus='Rejected';
+  if(type==='interview') newStatus='Replied';
+  await updateDoc(doc(db,"school-registrations",replyId),{adminReply:txt, replyType:type||'custom', status:newStatus});
+  closeModal(); loadData();
+};
+window.saveReplyAndEmail=async()=>{ let txt=document.getElementById('replyText').value; await saveReply(); let email=document.getElementById('replyEmail').value; if(email) window.open(`mailto:${email}?subject=School Reply - Mbale School&body=${encodeURIComponent(txt)}`); };
 window.openWhatsApp=(id)=>{ let x=allData.find(d=>d.id===id); let ph=(x.phone||'').replace(/\D/g,''); if(ph.startsWith('0')) ph='256'+ph.slice(1); window.open(`https://wa.me/${ph}?text=${encodeURIComponent('Hello '+x.parentName+', this is Mbale School about '+x.studentName)}`,'_blank'); };
 window.openEmail=(id)=>{ let x=allData.find(d=>d.id===id); if(!x.email){ alert('No email for this parent'); return; } window.open(`mailto:${x.email}?subject=School Registration - ${x.studentName}&body=${encodeURIComponent('Hello '+x.parentName)}`); };
 window.exportCSV=()=>{ let rows=[['Student','Gender','DOB','Class','Parent','Phone','Email','Village','Prev School','Status','Reply']]; filtered.forEach(x=> rows.push([x.studentName,x.gender,x.dob,x.className,x.parentName,x.phone,x.email,x.village,x.prevSchool,x.status,x.adminReply||''])); let csv=rows.map(r=> r.map(c=> '"'+(c||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='students.csv'; a.click(); };
