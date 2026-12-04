@@ -73,7 +73,6 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 .act button.del{background:#fef2f2; border-color:#fecaca}
 .act button.reply{background:#dbeafe; border-color:#bfdbfe}
 .act button.wa{background:#dcfce7; border-color:#bbf7d0}
-.act button.mail{background:#fef9c3; border-color:#fde68a}
 .pagination{display:flex; justify-content:space-between; align-items:center; padding:16px 20px; flex-wrap:wrap; gap:10px; font-size:13px; color:#64748b}
 .pag{display:flex; gap:6px; align-items:center}
 .pag button{padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer; font-weight:700}
@@ -89,11 +88,16 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 .login-wrap{max-width:420px; margin:60px auto; background:white; padding:28px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.15); text-align:center}
 .login-wrap input{width:100%; padding:13px; margin-top:10px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:15px}
 .login-wrap button{width:100%; padding:13px; background:#2563eb; color:white; border:none; border-radius:10px; font-weight:800; margin-top:14px; cursor:pointer}
-#chartBox{display:none; background:white; padding:20px; border-radius:16px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06)}
-.bar-row{display:flex; align-items:center; gap:10px; margin:8px 0; font-size:13px}
-.bar-row span:first-child{width:140px; font-weight:600}
-.bar{height:18px; background:#2563eb; border-radius:6px; min-width:20px}
+.bar-row{display:flex; align-items:center; gap:12px; margin:14px 0; font-size:15px}
+.bar-row span:first-child{width:170px; font-weight:700}
+.bar{height:28px; background:#2563eb; border-radius:8px; min-width:30px}
 .hamburger{display:none; position:fixed; top:12px; left:12px; z-index:40; background:#0f172a; color:white; border:none; padding:10px 14px; border-radius:10px; font-weight:800}
+.stats-page{display:none; position:fixed; inset:0; background:#f1f5f9; z-index:100; overflow-y:auto; padding:20px}
+.stats-page-inner{max-width:800px; margin:0 auto; background:white; border-radius:20px; padding:28px; box-shadow:0 10px 30px rgba(0,0,0,0.1)}
+.stat-big{display:flex; gap:12px; flex-wrap:wrap; margin:18px 0}
+.stat-card{flex:1; min-width:140px; background:#f8fafc; border-radius:14px; padding:18px; text-align:center; border:1px solid #e2e8f0}
+.stat-card b{font-size:32px; display:block}
+.stat-card span{font-size:13px; color:#64748b; font-weight:700}
 @media(max-width:900px){
   .sidebar{transform:translateX(-110%); transition:0.3s}
   .sidebar.open{transform:none}
@@ -123,7 +127,7 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
     <a data-filter="Rejected">Rejected <b id="countRejected">0</b></a>
     <a data-filter="Deleted" class="trash-count">Trash <b id="countTrash">0</b></a>
   </div>
-  <div class="stats-box" onclick="toggleChart()"><b>STATISTICS</b><br><span>Tap to open BIG GRAPH</span><div id="miniStats" style="font-size:12px; color:white; margin-top:8px"></div></div>
+  <div class="stats-box" onclick="toggleChart()"><b>STATISTICS</b><br><span>Tap to open BIG PAGE</span><div id="miniStats" style="font-size:12px; color:white; margin-top:8px"></div></div>
   <a class="side-btn side-blue" href="index.html">Back to Website</a>
   <button class="side-btn side-red" onclick="doLogout()">Logout</button>
 </div>
@@ -139,7 +143,6 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
       <button class="btn-refresh" onclick="loadData()">Refresh</button>
     </div>
   </div>
-  <div id="chartBox"><h3 style="margin:0 0 10px">Students by Class</h3><div id="chartContent"></div><button onclick="toggleChart()" style="margin-top:12px; padding:9px 14px; border-radius:8px; border:1px solid #e2e8f0; background:white; font-weight:700; cursor:pointer">Close Graph</button></div>
   <div class="filters">
     <button class="fbtn active" data-filter="all" onclick="setFilter('all',this)">All Students</button>
     <button class="fbtn" data-filter="Pending" onclick="setFilter('Pending',this)">Pending</button>
@@ -175,7 +178,14 @@ td{padding:14px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top}
 <textarea id="replyText" placeholder="Select a reply type above, message will appear here automatically. You can edit it before sending."></textarea>
 <input id="replyEmail" placeholder="Parent email (optional, for email reply)">
 <div style="display:flex; gap:8px"><button style="background:#2563eb; color:white; flex:1" onclick="saveReply()">Save Reply</button><button style="background:#16a34a; color:white; flex:1" onclick="saveReplyAndEmail()">Save + Send Email</button><button onclick="closeModal()" style="background:#f1f5f9">Cancel</button></div>
-<p style="font-size:11px; color:#64748b; margin-top:8px">Admitted = Status becomes Approved. Interview = Status becomes Replied. Try Elsewhere / Rejected = Status becomes Rejected.</p>
+</div></div>
+<div class="stats-page" id="statsPage"><div class="stats-page-inner">
+<div style="display:flex; justify-content:space-between; align-items:center"><h2 style="margin:0">📊 Statistics - Big Page</h2><button onclick="toggleChart()" style="padding:10px 16px; border-radius:10px; border:1px solid #e2e8f0; background:#0f172a; color:white; font-weight:800; cursor:pointer">✕ Close</button></div>
+<p id="statsDate" style="color:#64748b; font-size:13px"></p>
+<div class="stat-big" id="statBigCards"></div>
+<h3>Students by Class</h3><div id="chartContent"></div>
+<h3 style="margin-top:24px">Students by Status</h3><div id="chartStatus"></div>
+<button onclick="toggleChart()" style="margin-top:20px; padding:12px 20px; border-radius:10px; border:none; background:#2563eb; color:white; font-weight:800; cursor:pointer; width:100%">Back to Dashboard</button>
 </div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -254,7 +264,7 @@ function render(){
   if(!pageData.length){ document.getElementById('tableWrap').innerHTML='<div class="empty">No students found for this search/filter.<br>Click <b>Clear Search</b> button at top.</div>'; return; }
   const colors=["#2563eb","#7c3aed","#db2777","#ea580c","#059669"];
   let html=`<table><thead><tr><th></th><th class="sortable" onclick="toggleSort('name')">STUDENT ${arrowFor('name')}</th><th class="sortable" onclick="toggleSort('class')">CLASS ${arrowFor('class')}</th><th class="sortable" onclick="toggleSort('parent')">PARENT / PHONE ${arrowFor('parent')}</th><th>EMAIL</th><th>VILLAGE</th><th class="sortable" onclick="toggleSort('date')">DATE ${arrowFor('date')}</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>`;
-  html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" title="Restore" onclick="restoreDoc('${x.id}')">♻️</button><button class="del" title="Delete Forever" onclick="permanentDelete('${x.id}')">❌</button>`:`<button class="reply" title="Reply - Admitted / Interview / Try Elsewhere / Rejected" onclick="openReply('${x.id}')">💬</button><button class="approve" title="Approve" onclick="setStatus('${x.id}','Approved')">✅</button><button class="wa" title="WhatsApp" onclick="openWhatsApp('${x.id}')">💚</button><button class="mail" title="Email" onclick="openEmail('${x.id}')">✉️</button><button class="reject" title="Reject" onclick="setStatus('${x.id}','Rejected')">❌</button><button class="del" title="Move to Trash" onclick="moveToTrash('${x.id}')">🗑️</button>`}</div></td></tr>`; }).join('');
+  html+=pageData.map((x,i)=>{ let init=(x.studentName||'?').charAt(0).toUpperCase(); let col=colors[i%colors.length]; let st=x.status||"Pending"; let date=x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString() : ''; let isDel=st==="Deleted"; return `<tr><td><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="toggleSelect('${x.id}',this)"></td><td><div class="student"><div class="avatar" style="background:${col}">${init}</div><div><b>${x.studentName||''}</b><span>${x.gender||''} - ${date}</span></div></div></td><td><b>${x.className||''}</b><br><span class="small">DOB: ${x.dob||'-'}</span></td><td><b>${x.parentName||''}</b><br><a href="tel:${x.phone}" style="color:#2563eb; text-decoration:none">${x.phone||''}</a></td><td><a href="mailto:${x.email||''}" style="color:#2563eb; text-decoration:none">${x.email||'-'}</a></td><td>${x.village||'-'}<br><span class="small">${x.prevSchool||''}</span></td><td>${date}</td><td><span class="pill ${st}">${st.toUpperCase()}</span>${x.adminReply?'<br><span class="small">Replied</span>':''}</td><td><div class="act">${isDel?`<button class="restore" title="Restore" onclick="restoreDoc('${x.id}')">♻️</button><button class="del" title="Delete Forever" onclick="permanentDelete('${x.id}')">❌</button>`:`<button class="reply" title="Reply" onclick="openReply('${x.id}')">💬</button><button class="approve" title="Approve" onclick="setStatus('${x.id}','Approved')">✅</button><button class="wa" title="WhatsApp" onclick="openWhatsApp('${x.id}')">💚</button><button class="reject" title="Reject" onclick="setStatus('${x.id}','Rejected')">❌</button><button class="del" title="Move to Trash" onclick="moveToTrash('${x.id}')">🗑️</button>`}</div></td></tr>`; }).join('');
   html+='</tbody></table>'; document.getElementById('tableWrap').innerHTML=html; updateBulkBar();
 }
 function updateBulkBar(){ const bar=document.getElementById('bulkBar'); if(selected.size>0){ bar.style.display='flex'; document.getElementById('bulkText').innerText=`${selected.size} selected`; } else bar.style.display='none'; }
@@ -303,7 +313,21 @@ window.openWhatsApp=(id)=>{ let x=allData.find(d=>d.id===id); let ph=(x.phone||'
 window.openEmail=(id)=>{ let x=allData.find(d=>d.id===id); if(!x.email){ alert('No email for this parent'); return; } window.open(`mailto:${x.email}?subject=School Registration - ${x.studentName}&body=${encodeURIComponent('Hello '+x.parentName)}`); };
 window.exportCSV=()=>{ let rows=[['Student','Gender','DOB','Class','Parent','Phone','Email','Village','Prev School','Status','Reply']]; filtered.forEach(x=> rows.push([x.studentName,x.gender,x.dob,x.className,x.parentName,x.phone,x.email,x.village,x.prevSchool,x.status,x.adminReply||''])); let csv=rows.map(r=> r.map(c=> '"'+(c||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='students.csv'; a.click(); };
 window.exportPDF=()=>{ let w=window.open(''); w.document.write('<h2>Mbale School - Students</h2><table border="1" cellpadding="6" style="border-collapse:collapse; font-size:12px"><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Status</th></tr>'+filtered.map(x=>`<tr><td>${x.studentName}</td><td>${x.className}</td><td>${x.parentName}</td><td>${x.phone}</td><td>${x.status}</td></tr>`).join('')+'</table>'); w.print(); };
-window.toggleChart=()=>{ let box=document.getElementById('chartBox'); if(box.style.display==='block'){ box.style.display='none'; return; } let counts={}; filtered.forEach(x=> counts[x.className]=(counts[x.className]||0)+1); let max=Math.max(1,...Object.values(counts)); let html=Object.entries(counts).map(([k,v])=> `<div class="bar-row"><span>${k}</span><div class="bar" style="width:${(v/max*70)+10}%"></div><b>${v}</b></div>`).join('') || 'No data'; document.getElementById('chartContent').innerHTML=html; box.style.display='block'; };
+window.toggleChart=()=>{
+  let page=document.getElementById('statsPage');
+  if(page.style.display==='block'){ page.style.display='none'; return; }
+  let c={all:0,Pending:0,Approved:0,Replied:0,Rejected:0,Deleted:0};
+  allData.forEach(x=>{ let s=x.status||"Pending"; if(s==="Deleted") c.Deleted++; else { c.all++; if(c[s]!==undefined) c[s]++; } });
+  document.getElementById('statsDate').innerText='Updated: '+new Date().toLocaleString();
+  document.getElementById('statBigCards').innerHTML=`<div class="stat-card" style="border-top:5px solid #2563eb"><b>${c.all}</b><span>Total Students</span></div><div class="stat-card" style="border-top:5px solid #f59e0b"><b>${c.Pending}</b><span>Pending</span></div><div class="stat-card" style="border-top:5px solid #16a34a"><b>${c.Approved}</b><span>Approved</span></div><div class="stat-card" style="border-top:5px solid #2563eb"><b>${c.Replied}</b><span>Replied</span></div><div class="stat-card" style="border-top:5px solid #dc2626"><b>${c.Rejected}</b><span>Rejected</span></div>`;
+  let counts={}; allData.forEach(x=>{ if((x.status||"Pending")!=="Deleted") counts[x.className]=(counts[x.className]||0)+1; });
+  let max=Math.max(1,...Object.values(counts));
+  document.getElementById('chartContent').innerHTML=Object.entries(counts).map(([k,v])=> `<div class="bar-row"><span>${k}</span><div class="bar" style="width:${(v/max*70)+10}%"></div><b style="font-size:20px">${v}</b></div>`).join('') || 'No data';
+  let statusCounts={Pending:c.Pending,Approved:c.Approved,Replied:c.Replied,Rejected:c.Rejected};
+  let maxS=Math.max(1,...Object.values(statusCounts));
+  document.getElementById('chartStatus').innerHTML=Object.entries(statusCounts).map(([k,v])=> `<div class="bar-row"><span>${k}</span><div class="bar" style="width:${(v/maxS*70)+10}%; background:${k==='Approved'?'#16a34a':k==='Rejected'?'#dc2626':k==='Pending'?'#f59e0b':'#2563eb'}"></div><b style="font-size:20px">${v}</b></div>`).join('');
+  page.style.display='block'; window.scrollTo(0,0);
+};
 document.querySelectorAll('.menu a').forEach(a=> a.onclick=()=> setFilter(a.dataset.filter,a));
 // LOGIN CHECK LAST - AFTER ALL FUNCTIONS EXIST
 if(localStorage.getItem('adminLogged')==='yes'){ showMain(); } else { document.getElementById('loginScreen').style.display='block'; }
